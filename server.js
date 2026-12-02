@@ -3,7 +3,9 @@ const express = require('express');
 const { engine } = require('express-handlebars');
 const crypto = require('crypto');
 const session = require('express-session');
+const bcrypt = require('bcryptjs');
 const db = require('./database');
+const Usuario = require('./models/Usuario');
 const indexRoutes = require('./routes');
 const animaisRoutes = require('./routes/animais');
 const authRoutes = require('./routes/auth');
@@ -99,13 +101,30 @@ app.use((err, req, res, next) => {
   });
 });
 
-db.init()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`PetHouse rodando em http://localhost:${PORT}`);
+// Prepara o banco. Na Vercel (sem disco persistente) o banco é recriado a cada inicialização:
+// aplica as migrations, insere os dados de exemplo e cria o administrador de ADMIN_LOGIN/ADMIN_PASSWORD.
+const pronto = db.init().then(async () => {
+  if (!process.env.VERCEL) return;
+  await db.seed();
+  const login = process.env.ADMIN_LOGIN;
+  const senha = process.env.ADMIN_PASSWORD;
+  if (login && senha && !(await Usuario.findByLogin(login))) {
+    await Usuario.create({ nome: login, login, senhaHash: await bcrypt.hash(senha, 10), papel: 'admin' });
+  }
+});
+
+// Sobe o servidor só quando o arquivo é executado direto (npm start); na Vercel quem chama é api/index.js
+if (require.main === module) {
+  pronto
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`PetHouse rodando em http://localhost:${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error('Falha ao preparar o banco de dados:', err);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error('Falha ao preparar o banco de dados:', err);
-    process.exit(1);
-  });
+}
+
+module.exports = { app, pronto };

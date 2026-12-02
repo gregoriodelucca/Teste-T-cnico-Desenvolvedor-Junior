@@ -1,0 +1,8 @@
+{
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{views/**,database/**,i18n/**,public/**,node_modules/bootstrap/dist/**,node_modules/bootstrap-icons/font/**,node_modules/htmx.org/dist/**,node_modules/@fontsource/inter/files/**}"
+    }
+  }
+}
