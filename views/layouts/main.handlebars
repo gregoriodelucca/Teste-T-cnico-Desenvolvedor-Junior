@@ -27,11 +27,11 @@
         <button class="btn btn-light d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuMobile" aria-controls="menuMobile" aria-label="{{t 'nav.abrirMenu'}}">
           <i class="bi bi-list fs-4"></i>
         </button>
-        <div class="pet-user">
+        <a href="/perfil" class="pet-user pet-user-link" title="{{t 'perfil.titulo'}}" aria-label="{{t 'perfil.titulo'}}">
           <i class="bi bi-person-circle"></i>
           <span class="d-none d-sm-inline">{{t 'topo.ola'}}, {{usuario.nome}}</span>
           {{#if isAdmin}}<span class="badge text-bg-warning d-none d-md-inline">{{t 'topo.admin'}}</span>{{/if}}
-        </div>
+        </a>
         <div class="ms-auto d-flex align-items-center gap-2">
           <span class="pet-relogio d-none d-sm-inline-flex" title="{{t 'topo.horario'}}" aria-label="{{t 'topo.horario'}}">
             <i class="bi bi-clock"></i>

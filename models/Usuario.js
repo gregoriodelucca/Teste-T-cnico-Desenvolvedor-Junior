@@ -7,6 +7,24 @@ const Usuario = {
     return get('SELECT * FROM usuarios WHERE login = ? OR email = ?', [valor, valor]);
   },
 
+  // Traz também o hash da senha (usado só para conferir a senha atual)
+  findByIdComSenha(id) {
+    return get('SELECT * FROM usuarios WHERE id = ?', [id]);
+  },
+
+  // Verdadeiro se o e-mail já pertence a outro usuário
+  async emailEmUsoPorOutro(email, id) {
+    return Boolean(await get('SELECT id FROM usuarios WHERE email = ? AND id != ?', [email, id]));
+  },
+
+  atualizarPerfil(id, { nome, email }) {
+    return run('UPDATE usuarios SET nome = ?, email = ? WHERE id = ?', [nome, email, id]);
+  },
+
+  atualizarSenha(id, senhaHash) {
+    return run('UPDATE usuarios SET senha_hash = ? WHERE id = ?', [senhaHash, id]);
+  },
+
   findById(id) {
     return get('SELECT id, nome, login, email, papel FROM usuarios WHERE id = ?', [id]);
   },

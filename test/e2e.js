@@ -291,6 +291,34 @@ teste('pagamento escolhe forma (pix, cartão, débito, boleto) e gera boleto em 
   assert.equal(pdfNaoBoleto.status, 302);
 });
 
+teste('perfil altera nome e e-mail, troca a senha e recusa senha atual errada', async () => {
+  const pagina = await http('GET', '/perfil');
+  assert.equal(pagina.status, 200);
+  assert.match(pagina.html, /Alterar senha/);
+
+  const salvo = await http('POST', '/perfil', { form: { nome: 'Gregorio Teste', email: 'gregorio.teste@exemplo.com' } });
+  assert.equal(salvo.status, 302);
+  const depois = await http('GET', '/perfil');
+  assert.match(depois.html, /gregorio\.teste@exemplo\.com/);
+
+  const invalido = await http('POST', '/perfil', { form: { nome: 'X', email: 'nao-e-email' } });
+  assert.equal(invalido.status, 400);
+
+  const senhaErrada = await http('POST', '/perfil/senha', { form: { senhaAtual: 'errada-000', senhaNova: 'nova-1234', senhaConfirmar: 'nova-1234' } });
+  assert.equal(senhaErrada.status, 400);
+  assert.match(senhaErrada.html, /senha atual está incorreta/);
+
+  const trocada = await http('POST', '/perfil/senha', { form: { senhaAtual: ADMIN.senha, senhaNova: 'senha-nova-456', senhaConfirmar: 'senha-nova-456' } });
+  assert.equal(trocada.status, 302);
+  const senhaAntiga = await http('POST', '/login', { form: { login: ADMIN.login, senha: ADMIN.senha }, cookie: null });
+  assert.notEqual(senhaAntiga.status, 302, 'a senha antiga não deveria entrar mais');
+  const comNova = await entrar({ login: ADMIN.login, senha: 'senha-nova-456' });
+  assert.ok(comNova);
+  // Volta à senha, nome e e-mail originais para os demais testes
+  await http('POST', '/perfil/senha', { form: { senhaAtual: 'senha-nova-456', senhaNova: ADMIN.senha, senhaConfirmar: ADMIN.senha }, cookie: comNova });
+  await http('POST', '/perfil', { form: { nome: 'Administrador', email: '' }, cookie: comNova });
+});
+
 teste('funcionário entra, edita, mas não vê Excluir e recebe 403 ao excluir', async () => {
   const cookieFunc = await entrar(FUNCIONARIO);
   const id = await idPorNome('Thor');
