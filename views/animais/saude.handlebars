@@ -1,0 +1,218 @@
+<a href="/animais/{{animal.id}}" class="btn btn-link px-0 mb-2">&larr; {{t 'saude.voltarDetalhes'}}</a>
+
+<div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+  {{#if (eq animal.especie 'Cão')}}
+    <img class="pet-avatar" style="width:64px;height:64px" src="/img/avatar-max.png" alt="">
+  {{else if (eq animal.especie 'Gato')}}
+    <img class="pet-avatar" style="width:64px;height:64px" src="/img/avatar-luna.png" alt="">
+  {{else}}
+    <span class="pet-initials" style="width:64px;height:64px;font-size:1.4rem">{{inicial animal.nome}}</span>
+  {{/if}}
+  <div>
+    <h1 class="pet-card-title mb-0">{{t 'saude.paginaTitulo' nome=animal.nome}}</h1>
+    <div class="text-muted small">{{tv 'especie' animal.especie}} &middot; {{tv 'porte' animal.porte}}</div>
+  </div>
+</div>
+
+{{#if msg}}
+  <div class="alert alert-success pet-toast mb-3" role="status" data-autodismiss="ms">
+    <i class="bi bi-check-circle-fill me-1"></i> {{msg}}
+  </div>
+{{/if}}
+
+{{!-- Cartões de situação --}}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="pet-stat h-100">
+      <span class="pet-stat-icon" style="background:#f1ebfc;color:#6440b2"><i class="bi bi-heart-pulse-fill"></i></span>
+      <div>
+        <div class="pet-stat-label">{{t 'saude.faseVida'}}</div>
+        <div class="fw-semibold">
+          {{#if (eq saude.faseVida 'filhote')}}{{t 'saude.filhote'}}{{else if (eq saude.faseVida 'adulto')}}{{t 'saude.adulto'}}{{else}}&mdash;{{/if}}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="pet-stat h-100">
+      <span class="pet-stat-icon" style="background:#e9f1ff;color:#1c7efd"><i class="bi bi-speedometer2"></i></span>
+      <div>
+        <div class="pet-stat-label">{{t 'saude.peso'}}</div>
+        <div class="fw-semibold">{{#if saude.pesoAtual}}{{saude.pesoAtual}} kg{{else}}&mdash;{{/if}}</div>
+        {{#if (eq saude.pesoStatus 'dentro')}}<small class="text-success">{{t 'saude.statusPesoOk'}}</small>
+        {{else if (eq saude.pesoStatus 'fora')}}<small class="text-warning-emphasis">{{t 'saude.statusPesoFora'}}</small>{{/if}}
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="pet-stat h-100">
+      <span class="pet-stat-icon" style="background:#e8f7ec;color:#2e9e4f"><i class="bi bi-shield-check"></i></span>
+      <div>
+        <div class="pet-stat-label">{{t 'saude.cardVacinas'}}</div>
+        <div class="fw-semibold">{{t 'saude.resumoCurto' emDia=saude.resumo.emDia vencidas=saude.resumo.vencidas}}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="pet-stat h-100">
+      <span class="pet-stat-icon" style="background:#fff4e0;color:#c77700"><i class="bi bi-calendar-check"></i></span>
+      <div>
+        <div class="pet-stat-label">{{t 'saude.cardProxima'}}</div>
+        {{#if saude.proxima}}
+          <div class="fw-semibold">{{saude.proxima.descricao}}</div>
+          <small class="text-muted">{{saude.proxima.validade}}</small>
+        {{else}}
+          <div class="text-muted small">{{t 'saude.nenhumaProxima'}}</div>
+        {{/if}}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12">
+    {{!-- Vacinas --}}
+    <section class="pet-card p-3 p-lg-4">
+      <h2 class="pet-card-title"><i class="bi bi-shield-plus me-1"></i> {{t 'saude.vacinasTitulo'}}</h2>
+      {{#if saude.vacinas.length}}
+        <div class="table-responsive mt-3">
+          <table class="table pet-table mb-0">
+            <thead>
+              <tr>
+                <th scope="col">{{t 'saude.colDescricao'}}</th>
+                <th scope="col">{{t 'saude.colData'}}</th>
+                <th scope="col">{{t 'saude.colValidade'}}</th>
+                <th scope="col">{{t 'saude.colSituacao'}}</th>
+                {{#if isAdmin}}<th scope="col" class="text-center">{{t 'tabela.acoes'}}</th>{{/if}}
+              </tr>
+            </thead>
+            <tbody>
+              {{#each saude.vacinas}}
+                <tr>
+                  <td class="fw-semibold">{{descricao}}</td>
+                  <td class="text-nowrap">{{data}}</td>
+                  <td class="text-nowrap">{{validade}}</td>
+                  <td>
+                    {{#if (eq situacao 'vencida')}}<span class="badge text-bg-danger">{{t 'saude.stVencida'}}</span>
+                    {{else if (eq situacao 'breve')}}<span class="badge text-bg-warning">{{#if (eq dias 0)}}{{t 'saude.stHoje'}}{{else}}{{t 'saude.stBreve' dias=dias}}{{/if}}</span>
+                    {{else}}<span class="badge text-bg-success">{{t 'saude.stEmDia'}}</span>{{/if}}
+                  </td>
+                  {{#if ../isAdmin}}
+                    <td class="text-center">
+                      <form method="post" action="/animais/{{../animal.id}}/saude/{{id}}/excluir" class="m-0" data-confirmar="{{t 'saude.confirmarExclusao'}}">
+                        <button type="submit" class="pet-action delete" title="{{t 'saude.excluirRegistro'}}" aria-label="{{t 'saude.excluirRegistro'}}"><i class="bi bi-trash-fill"></i></button>
+                      </form>
+                    </td>
+                  {{/if}}
+                </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      {{else}}
+        <p class="text-muted mt-3 mb-0">{{t 'saude.nenhumaVacina'}}</p>
+      {{/if}}
+    </section>
+  </div>
+</div>
+
+<div class="row g-4 mt-0">
+  <div class="col-lg-7">
+    {{!-- Peso --}}
+    <section class="pet-card p-3 p-lg-4 mb-4">
+      <h2 class="pet-card-title"><i class="bi bi-graph-up me-1"></i> {{t 'saude.pesoTitulo'}}</h2>
+      {{#if saude.grafico}}
+        <svg viewBox="0 0 {{saude.grafico.largura}} {{saude.grafico.altura}}" class="w-100 mt-3 pet-grafico-peso" role="img" aria-label="{{t 'saude.pesoTitulo'}}">
+          <polyline points="{{saude.grafico.pontos}}" fill="none" style="stroke: var(--pet-link)" stroke-width="3" stroke-linejoin="round"/>
+          {{#each saude.grafico.circulos}}
+            <circle cx="{{x}}" cy="{{y}}" r="5" style="fill: var(--pet-link)"><title>{{data}}: {{valor}} kg</title></circle>
+          {{/each}}
+        </svg>
+      {{/if}}
+      {{#if saude.pesos.length}}
+        <div class="table-responsive mt-2">
+          <table class="table table-sm mb-0">
+            <thead><tr><th scope="col">{{t 'saude.colData'}}</th><th scope="col">{{t 'saude.colPeso'}}</th></tr></thead>
+            <tbody>
+              {{#each saude.pesos}}
+                <tr><td>{{data}}</td><td>{{peso}} kg</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      {{else}}
+        <p class="text-muted mt-3 mb-0">{{t 'saude.nenhumaPeso'}}</p>
+      {{/if}}
+    </section>
+    {{!-- Consultas --}}
+    <section class="pet-card p-3 p-lg-4">
+      <h2 class="pet-card-title"><i class="bi bi-clipboard2-pulse me-1"></i> {{t 'saude.consultasTitulo'}}</h2>
+      {{#if saude.consultas.length}}
+        <ul class="list-unstyled mt-3 mb-0">
+          {{#each saude.consultas}}
+            <li class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 border-bottom">
+              <span><strong>{{descricao}}</strong> <span class="text-muted small">&middot; {{data}}</span></span>
+              {{#if ../isAdmin}}
+                <form method="post" action="/animais/{{../animal.id}}/saude/{{id}}/excluir" class="m-0" data-confirmar="{{t 'saude.confirmarExclusao'}}">
+                  <button type="submit" class="pet-action delete" title="{{t 'saude.excluirRegistro'}}" aria-label="{{t 'saude.excluirRegistro'}}"><i class="bi bi-trash-fill"></i></button>
+                </form>
+              {{/if}}
+            </li>
+          {{/each}}
+        </ul>
+      {{else}}
+        <p class="text-muted mt-3 mb-0">{{t 'saude.nenhumaConsulta'}}</p>
+      {{/if}}
+    </section>
+  </div>
+
+  {{!-- Formulário de registro --}}
+  <div class="col-lg-5">
+    <section class="pet-card p-3 p-lg-4 pet-registro-form">
+      <h2 class="pet-card-title"><i class="bi bi-plus-circle me-1"></i> {{t 'saude.registrarTitulo'}}</h2>
+
+      {{#if erroGeral}}
+        <div class="alert alert-danger mt-3 mb-0" role="alert"><i class="bi bi-exclamation-octagon-fill me-1"></i> {{erroGeral}}</div>
+      {{/if}}
+
+      <form method="post" action="/animais/{{animal.id}}/saude" class="mt-3" novalidate>
+        <div class="mb-3">
+          <label for="saudeTipo" class="form-label">{{t 'saude.campoTipo'}}</label>
+          <select id="saudeTipo" name="tipo" class="form-select{{#if erros.tipo}} is-invalid{{/if}}">
+            <option value="vacina" {{#if (eq valores.tipo 'vacina')}}selected{{/if}}>{{t 'saude.tipoVacina'}}</option>
+            <option value="consulta" {{#if (eq valores.tipo 'consulta')}}selected{{/if}}>{{t 'saude.tipoConsulta'}}</option>
+            <option value="peso" {{#if (eq valores.tipo 'peso')}}selected{{/if}}>{{t 'saude.tipoPeso'}}</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="saudeData" class="form-label">{{t 'saude.campoData'}}</label>
+          <input type="date" id="saudeData" name="data" value="{{valores.data}}" class="form-control{{#if erros.data}} is-invalid{{/if}}" required>
+          {{#if erros.data}}<div class="invalid-feedback">{{erros.data}}</div>{{/if}}
+        </div>
+
+        <div class="mb-3">
+          <label for="saudeDescricao" class="form-label">{{t 'saude.campoDescricao'}}</label>
+          <input type="text" id="saudeDescricao" name="descricao" value="{{valores.descricao}}" maxlength="120" class="form-control{{#if erros.descricao}} is-invalid{{/if}}" required>
+          {{#if erros.descricao}}<div class="invalid-feedback">{{erros.descricao}}</div>{{/if}}
+        </div>
+
+        <div class="mb-3{{#unless (eq valores.tipo 'vacina')}} d-none{{/unless}}" data-campo="vacina">
+          <label for="saudeValidade" class="form-label">{{t 'saude.campoValidade'}}</label>
+          <input type="date" id="saudeValidade" name="validade" value="{{valores.validade}}" class="form-control{{#if erros.validade}} is-invalid{{/if}}">
+          {{#if erros.validade}}<div class="invalid-feedback">{{erros.validade}}</div>{{/if}}
+        </div>
+
+        <div class="mb-3{{#unless (eq valores.tipo 'peso')}} d-none{{/unless}}" data-campo="peso">
+          <label for="saudePeso" class="form-label">{{t 'saude.campoPeso'}}</label>
+          <input type="text" inputmode="decimal" id="saudePeso" name="peso" value="{{valores.peso}}" placeholder="{{t 'form.exemploPeso'}}" class="form-control{{#if erros.peso}} is-invalid{{/if}}">
+          {{#if erros.peso}}<div class="invalid-feedback">{{erros.peso}}</div>{{/if}}
+        </div>
+
+        <button type="submit" class="btn btn-pet-primary w-100">
+          <i class="bi bi-check2 me-1"></i> {{t 'saude.salvar'}}
+        </button>
+      </form>
+    </section>
+  </div>
+</div>

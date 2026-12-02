@@ -1,9 +1,27 @@
+{{!-- Janela com o resumo de saúde do animal (carregada ao clicar no porte) --}}
+<div class="modal fade" id="painelSaude" tabindex="-1" aria-labelledby="painelSaudeTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content pet-modal-saude">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="painelSaudeTitulo">{{t 'saude.titulo'}}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{t 'nav.fechar'}}"></button>
+      </div>
+      <div class="modal-body" id="painelSaudeCorpo">
+        <div class="text-center text-muted py-5"><div class="spinner-border text-primary" role="status"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <section class="pet-hero mb-4">
   {{> paw class="paw-lg"}}
   <div>
-    <h1>{{t 'inicio.bemVindo'}}</h1>
+    <h1>{{saudacao}}</h1>
     <p>{{t 'inicio.descricao'}}</p>
   </div>
+  <a href="/animais/novo" class="btn btn-pet-primary ms-auto text-nowrap pet-hero-acao">
+    <i class="bi bi-plus-lg me-1"></i> {{t 'inicio.cadastrarNovo'}}
+  </a>
 </section>
 
 {{!-- Resumo geral --}}
@@ -31,9 +49,6 @@
 <section class="pet-card p-3 p-lg-4 mb-4" id="lista">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
     <h2 class="pet-card-title">{{> paw class="paw-sm"}} {{t 'inicio.listaTitulo'}}</h2>
-    <a href="/animais/novo" class="btn btn-pet-primary">
-      <i class="bi bi-plus-lg me-1"></i> {{t 'inicio.cadastrarNovo'}}
-    </a>
   </div>
 
   {{!-- Busca dinâmica: cada alteração atualiza apenas a tabela --}}

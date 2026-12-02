@@ -1,0 +1,41 @@
+{{!-- Assistente flutuante: responde dúvidas comuns sobre o sistema, por palavras-chave (sem IA externa) --}}
+<div class="pet-assistente">
+  <section class="pet-assistente-painel" id="assistentePainel" role="dialog" aria-labelledby="assistenteTitulo" hidden>
+    <header class="pet-assistente-cabecalho">
+      <span class="d-flex align-items-center gap-2"><i class="bi bi-robot"></i><strong id="assistenteTitulo">{{t 'chat.titulo'}}</strong></span>
+      <button type="button" class="btn-close btn-close-white" id="assistenteFechar" aria-label="{{t 'nav.fechar'}}"></button>
+    </header>
+
+    <div class="pet-assistente-mensagens" id="assistenteMensagens" aria-live="polite"></div>
+
+    <div class="pet-assistente-chips" id="assistenteChips">
+      <button type="button" class="pet-assistente-chip" data-chip-id="cadastrar">{{t 'chat.chip.cadastrar'}}</button>
+      <button type="button" class="pet-assistente-chip" data-chip-id="buscar">{{t 'chat.chip.buscar'}}</button>
+      <button type="button" class="pet-assistente-chip" data-chip-id="saude">{{t 'chat.chip.saude'}}</button>
+      <button type="button" class="pet-assistente-chip" data-chip-id="excluir">{{t 'chat.chip.excluir'}}</button>
+    </div>
+
+    <form class="pet-assistente-form" id="assistenteForm" autocomplete="off">
+      <input type="text" id="assistenteEntrada" class="form-control" maxlength="200"
+             placeholder="{{t 'chat.placeholder'}}" aria-label="{{t 'chat.placeholder'}}">
+      <button type="submit" class="btn btn-pet-primary" aria-label="{{t 'chat.enviar'}}"><i class="bi bi-send-fill"></i></button>
+    </form>
+  </section>
+
+  <button type="button" class="pet-assistente-botao" id="assistenteAbrir" aria-expanded="false" aria-controls="assistentePainel"
+          aria-label="{{t 'chat.abrir'}}" title="{{t 'chat.abrir'}}">
+    <i class="bi bi-chat-dots-fill"></i>
+  </button>
+</div>
+
+{{!-- Base de respostas (fica oculta; o JavaScript lê estes textos) --}}
+<div id="assistenteBase" hidden>
+  <div data-intencao data-id="cadastrar" data-palavras="{{t 'chat.p.cadastrar'}}">{{t 'chat.r.cadastrar'}}</div>
+  <div data-intencao data-id="buscar" data-palavras="{{t 'chat.p.buscar'}}">{{t 'chat.r.buscar'}}</div>
+  <div data-intencao data-id="saude" data-palavras="{{t 'chat.p.saude'}}">{{t 'chat.r.saude'}}</div>
+  <div data-intencao data-id="excluir" data-palavras="{{t 'chat.p.excluir'}}">{{t 'chat.r.excluir'}}</div>
+  <div data-intencao data-id="acesso" data-palavras="{{t 'chat.p.acesso'}}">{{t 'chat.r.acesso'}}</div>
+  <div data-intencao data-id="tema" data-palavras="{{t 'chat.p.tema'}}">{{t 'chat.r.tema'}}</div>
+  <div data-intencao data-id="oi" data-palavras="{{t 'chat.p.oi'}}">{{t 'chat.r.oi' nome=usuario.nome}}</div>
+  <div data-padrao>{{t 'chat.naoEntendi'}}</div>
+</div>

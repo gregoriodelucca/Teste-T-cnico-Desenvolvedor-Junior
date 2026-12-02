@@ -80,7 +80,13 @@ async function home(req, res) {
   const pagina = Math.min(solicitada, paginas);
   const animais = await Animal.findPage(q, pagina, POR_PAGINA, campo, ordem, dir);
 
+  // Saudação conforme a hora do servidor (o contêiner usa o fuso de São Paulo, veja TZ)
+  const hora = new Date().getHours();
+  const periodo = hora < 12 ? 'saudacaoManha' : hora < 18 ? 'saudacaoTarde' : 'saudacaoNoite';
+  const saudacao = t(`inicio.${periodo}`, res.locals.idioma, { nome: res.locals.usuario?.nome || '' });
+
   const dados = {
+    saudacao,
     resumo,
     q,
     campo,

@@ -16,8 +16,9 @@
             <span class="pet-initials">{{inicial nome}}</span>
           {{/if}}
           <div class="flex-grow-1 min-w-0">
-            <div class="fw-semibold fs-6">{{nome}}</div>
-            <span class="pet-badge {{slug porte}}">{{tv 'porte' porte}}</span>
+            <div class="fw-semibold fs-6"><a class="pet-nome" href="/animais/{{id}}">{{nome}}</a></div>
+            <small class="text-muted d-block">{{tv 'especie' especie}}</small>
+            <button type="button" class="pet-badge pet-porte-btn {{slug porte}}" data-bs-toggle="modal" data-bs-target="#painelSaude" hx-get="/animais/{{id}}/resumo" hx-target="#painelSaudeCorpo" aria-label="{{t 'saude.abrirPainel' nome=nome}}" title="{{t 'saude.titulo'}}"><i class="bi {{#if (eq porte 'Pequeno')}}bi-reception-1{{else if (eq porte 'Médio')}}bi-reception-2{{else}}bi-reception-3{{/if}} me-1"></i>{{tv 'porte' porte}}</button>
           </div>
         </div>
 
@@ -29,9 +30,17 @@
         </div>
 
         <div class="pet-mcard-actions">
-          <a class="pet-action view" href="/animais/{{id}}"><i class="bi bi-eye-fill"></i> {{t 'tabela.ver'}}</a>
-          <a class="pet-action edit" href="/animais/{{id}}/editar"><i class="bi bi-pencil-fill"></i> {{t 'tabela.editar'}}</a>
-          {{#if ../isAdmin}}<a class="pet-action delete" href="/animais/{{id}}/excluir"><i class="bi bi-trash-fill"></i> {{t 'tabela.excluir'}}</a>{{/if}}
+          <div class="dropdown d-inline-block">
+            <button type="button" class="pet-action pet-action-menu" data-bs-toggle="dropdown" aria-expanded="false" title="{{t 'tabela.maisAcoes'}}" aria-label="{{t 'tabela.maisAcoesNome' nome=nome}}"><i class="bi bi-three-dots-vertical"></i></button>
+            <ul class="dropdown-menu dropdown-menu-end pet-acoes-menu">
+              <li><a class="dropdown-item" href="/animais/{{id}}"><span class="pet-acao-icone view"><i class="bi bi-eye-fill"></i></span>{{t 'tabela.ver'}}</a></li>
+              <li><a class="dropdown-item" href="/animais/{{id}}/editar"><span class="pet-acao-icone edit"><i class="bi bi-pencil-fill"></i></span>{{t 'tabela.editar'}}</a></li>
+              {{#if ../isAdmin}}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="/animais/{{id}}/excluir"><span class="pet-acao-icone delete"><i class="bi bi-trash-fill"></i></span>{{t 'tabela.excluir'}}</a></li>
+              {{/if}}
+            </ul>
+          </div>
         </div>
       </article>
     {{/each}}
@@ -69,18 +78,29 @@
                 {{else}}
                   <span class="pet-initials">{{inicial nome}}</span>
                 {{/if}}
-                <span class="fw-semibold">{{nome}}</span>
+                <div>
+                  <a class="pet-nome fw-semibold" href="/animais/{{id}}">{{nome}}</a>
+                  <small class="text-muted d-block">{{tv 'especie' especie}}</small>
+                </div>
               </div>
             </td>
             <td class="d-none d-lg-table-cell">{{tutor}}</td>
             <td class="d-none d-xxl-table-cell">{{#if raca}}{{raca}}{{else}}&mdash;{{/if}}</td>
             <td class="d-none d-lg-table-cell text-nowrap">{{#if idade}}{{idade}} {{#if (eq idade 1)}}{{t 'tabela.ano'}}{{else}}{{t 'tabela.anos'}}{{/if}}{{else}}{{#if (eq idade 0)}}{{t 'tabela.filhote'}}{{else}}&mdash;{{/if}}{{/if}}</td>
-            <td><span class="pet-badge {{slug porte}}">{{tv 'porte' porte}}</span></td>
+            <td><button type="button" class="pet-badge pet-porte-btn {{slug porte}}" data-bs-toggle="modal" data-bs-target="#painelSaude" hx-get="/animais/{{id}}/resumo" hx-target="#painelSaudeCorpo" aria-label="{{t 'saude.abrirPainel' nome=nome}}" title="{{t 'saude.titulo'}}"><i class="bi {{#if (eq porte 'Pequeno')}}bi-reception-1{{else if (eq porte 'Médio')}}bi-reception-2{{else}}bi-reception-3{{/if}} me-1"></i>{{tv 'porte' porte}}</button></td>
             <td class="d-none d-xl-table-cell text-nowrap">{{#if telefone}}{{telefone}}{{else}}&mdash;{{/if}}</td>
             <td class="text-center text-nowrap">
-              <a class="pet-action view" href="/animais/{{id}}" title="{{t 'tabela.verDetalhes'}}" aria-label="{{t 'tabela.verNome' nome=nome}}"><i class="bi bi-eye-fill"></i><span class="rotulo">{{t 'tabela.ver'}}</span></a>
-              <a class="pet-action edit" href="/animais/{{id}}/editar" title="{{t 'tabela.editar'}}" aria-label="{{t 'tabela.editarNome' nome=nome}}"><i class="bi bi-pencil-fill"></i><span class="rotulo">{{t 'tabela.editar'}}</span></a>
-              {{#if ../isAdmin}}<a class="pet-action delete" href="/animais/{{id}}/excluir" title="{{t 'tabela.excluir'}}" aria-label="{{t 'tabela.excluirNome' nome=nome}}"><i class="bi bi-trash-fill"></i><span class="rotulo">{{t 'tabela.excluir'}}</span></a>{{/if}}
+              <div class="dropdown d-inline-block">
+                <button type="button" class="pet-action pet-action-menu" data-bs-toggle="dropdown" aria-expanded="false" title="{{t 'tabela.maisAcoes'}}" aria-label="{{t 'tabela.maisAcoesNome' nome=nome}}"><i class="bi bi-three-dots-vertical"></i></button>
+                <ul class="dropdown-menu dropdown-menu-end pet-acoes-menu">
+                  <li><a class="dropdown-item" href="/animais/{{id}}" aria-label="{{t 'tabela.verNome' nome=nome}}"><span class="pet-acao-icone view"><i class="bi bi-eye-fill"></i></span>{{t 'tabela.verDetalhes'}}</a></li>
+                  <li><a class="dropdown-item" href="/animais/{{id}}/editar" aria-label="{{t 'tabela.editarNome' nome=nome}}"><span class="pet-acao-icone edit"><i class="bi bi-pencil-fill"></i></span>{{t 'tabela.editar'}}</a></li>
+                  {{#if ../isAdmin}}
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="/animais/{{id}}/excluir" aria-label="{{t 'tabela.excluirNome' nome=nome}}"><span class="pet-acao-icone delete"><i class="bi bi-trash-fill"></i></span>{{t 'tabela.excluir'}}</a></li>
+                  {{/if}}
+                </ul>
+              </div>
             </td>
           </tr>
         {{/each}}
@@ -127,7 +147,10 @@
         {{#if (eq campo 'nome')}}{{t 'tabela.pelaNome'}}{{else if (eq campo 'tutor')}}{{t 'tabela.pelaTutor'}}{{else}}{{t 'tabela.pelosDois'}}{{/if}}.</p>
       <a href="/" class="btn btn-sm btn-outline-primary mt-2">{{t 'tabela.limpar'}}</a>
     {{else}}
-      {{t 'tabela.vazio'}}
+      <p class="mb-2">{{t 'tabela.vazio'}}</p>
+      <a href="/animais/novo" class="btn btn-pet-primary">
+        <i class="bi bi-plus-lg me-1"></i> {{t 'inicio.cadastrarNovo'}}
+      </a>
     {{/if}}
   </div>
 {{/if}}

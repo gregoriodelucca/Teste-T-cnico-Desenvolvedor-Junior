@@ -153,9 +153,74 @@ teste('administrador vê o botão Excluir na visualização do animal', async ()
   assert.match(r.html, new RegExp(`/animais/${id}/excluir"`));
 });
 
-teste('administrador vê o botão Excluir também na lista de animais', async () => {
+teste('administrador vê Excluir no menu de ações da lista de animais', async () => {
   const r = await http('GET', '/');
-  assert.match(r.html, /class="pet-action delete"/);
+  assert.match(r.html, /class="pet-action pet-action-menu"/);
+  assert.match(r.html, /href="\/animais\/\d+\/excluir"[^>]*><span class="pet-acao-icone delete">/);
+});
+
+teste('resumo de saúde do animal vem no painel e responde 404 para id inexistente', async () => {
+  const id = await idPorNome('Thor');
+  const r = await http('GET', `/animais/${id}/resumo`);
+  assert.equal(r.status, 200);
+  assert.match(r.html, /pet-saude-titulo/);
+  assert.match(r.html, /Referência: Pequeno até 10 kg/);
+  const n = await http('GET', '/animais/999999/resumo');
+  assert.equal(n.status, 404);
+});
+
+teste('assistente flutuante aparece nas telas logadas', async () => {
+  const r = await http('GET', '/');
+  assert.match(r.html, /id="assistenteAbrir"/);
+  assert.match(r.html, /js\/assistente\.js/);
+});
+
+teste('histórico de saúde mostra a página e responde 404 para animal inexistente', async () => {
+  const id = await idPorNome('Thor');
+  const r = await http('GET', `/animais/${id}/saude`);
+  assert.equal(r.status, 200);
+  assert.match(r.html, /Histórico de peso/);
+  const n = await http('GET', '/animais/999999/saude');
+  assert.equal(n.status, 404);
+});
+
+teste('registra vacina vencida e mostra a situação na página de saúde', async () => {
+  const id = await idPorNome('Bolt');
+  const r = await http('POST', `/animais/${id}/saude`, {
+    form: { tipo: 'vacina', data: '2020-01-10', descricao: 'Antirrábica teste', validade: '2020-06-10' },
+  });
+  assert.equal(r.status, 302);
+  const pagina = await http('GET', `/animais/${id}/saude`);
+  assert.match(pagina.html, /Antirrábica teste/);
+  assert.match(pagina.html, /badge text-bg-danger/);
+});
+
+teste('registro de saúde rejeita validade anterior à aplicação e não grava', async () => {
+  const id = await idPorNome('Bolt');
+  const r = await http('POST', `/animais/${id}/saude`, {
+    form: { tipo: 'vacina', data: '2026-05-10', descricao: 'Vacina inválida', validade: '2026-01-01' },
+  });
+  assert.equal(r.status, 400);
+  assert.match(r.html, /validade, igual ou posterior/);
+  const pagina = await http('GET', `/animais/${id}/saude`);
+  assert.doesNotMatch(pagina.html, /Vacina inválida/);
+});
+
+teste('registro de peso aceita vírgula e aparece no histórico', async () => {
+  const id = await idPorNome('Bolt');
+  const r = await http('POST', `/animais/${id}/saude`, {
+    form: { tipo: 'peso', data: '2026-03-01', descricao: 'Pesagem teste', peso: '12,4' },
+  });
+  assert.equal(r.status, 302);
+  const pagina = await http('GET', `/animais/${id}/saude`);
+  assert.match(pagina.html, /12\.4 kg/);
+});
+
+teste('funcionário não consegue excluir registro de saúde', async () => {
+  const cookieFunc = await entrar(FUNCIONARIO);
+  const id = await idPorNome('Bolt');
+  const r = await http('POST', `/animais/${id}/saude/1/excluir`, { cookie: cookieFunc });
+  assert.equal(r.status, 403);
 });
 
 teste('funcionário entra, edita, mas não vê Excluir e recebe 403 ao excluir', async () => {

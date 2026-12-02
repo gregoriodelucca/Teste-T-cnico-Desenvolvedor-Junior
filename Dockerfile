@@ -6,7 +6,8 @@ WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3000 \
     DB_FILE=/app/data/pethouse.db \
-    BACKUP_DIR=/app/backups
+    BACKUP_DIR=/app/backups \
+    TZ=America/Sao_Paulo
 
 # Dependências primeiro (aproveita o cache de camadas do Docker)
 COPY package.json package-lock.json ./

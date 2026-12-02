@@ -122,7 +122,7 @@ body {
 /* Logo menor na tela de login: o formulário cabe sem rolar */
 .pet-login-brand .pet-logo {
   margin: 0 auto;
-  width: 130px;
+  width: 150px;
 }
 
 /* Campos com ícone à esquerda (usuário e senha) */
@@ -164,8 +164,7 @@ body {
   width: 18px;
   height: 18px;
   color: #fff;
-  margin-right: 8px;
-  vertical-align: -3px;
+  flex-shrink: 0;
 }
 
 .pet-tema-toggle {
@@ -395,9 +394,285 @@ html[data-bs-theme="dark"] .pet-auth-body {
   border-radius: 16px;
   padding: 26px 32px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 22px;
   overflow: hidden;
+  position: relative;
+}
+
+/* Conteúdo sempre por cima das patinhas decorativas */
+.pet-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Patinhas decorativas no lado direito, bem suaves */
+.pet-hero::before,
+.pet-hero::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: contain;
+  opacity: 0.12;
+}
+
+.pet-hero::before {
+  width: 220px;
+  height: 220px;
+  right: 40px;
+  top: -40px;
+  transform: rotate(18deg);
+  animation: pet-patinha-balancar-a 7s ease-in-out infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%234b3191'%3E%3Cellipse cx='4.5' cy='10.5' rx='2' ry='2.5'/%3E%3Cellipse cx='9' cy='5.5' rx='2' ry='2.5'/%3E%3Cellipse cx='15' cy='5.5' rx='2' ry='2.5'/%3E%3Cellipse cx='19.5' cy='10.5' rx='2' ry='2.5'/%3E%3Cpath d='M12 11c-3.3 0-7 4.3-7 7.3 0 1.9 1.4 2.7 3.1 2.7 1.7 0 2.5-.9 3.9-.9s2.2.9 3.9.9c1.7 0 3.1-.8 3.1-2.7 0-3-3.7-7.3-7-7.3z'/%3E%3C/svg%3E");
+}
+
+.pet-hero::after {
+  width: 110px;
+  height: 110px;
+  right: 190px;
+  bottom: -18px;
+  transform: rotate(-14deg);
+  animation: pet-patinha-balancar-b 8s ease-in-out infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%234b3191'%3E%3Cellipse cx='4.5' cy='10.5' rx='2' ry='2.5'/%3E%3Cellipse cx='9' cy='5.5' rx='2' ry='2.5'/%3E%3Cellipse cx='15' cy='5.5' rx='2' ry='2.5'/%3E%3Cellipse cx='19.5' cy='10.5' rx='2' ry='2.5'/%3E%3Cpath d='M12 11c-3.3 0-7 4.3-7 7.3 0 1.9 1.4 2.7 3.1 2.7 1.7 0 2.5-.9 3.9-.9s2.2.9 3.9.9c1.7 0 3.1-.8 3.1-2.7 0-3-3.7-7.3-7-7.3z'/%3E%3C/svg%3E");
+}
+
+/* Patinhas do banner balançam devagar, com ritmos diferentes */
+@keyframes pet-patinha-balancar-a {
+  0%, 100% { transform: rotate(18deg) translateY(0); }
+  50% { transform: rotate(24deg) translateY(-10px); }
+}
+
+@keyframes pet-patinha-balancar-b {
+  0%, 100% { transform: rotate(-14deg) translateY(0); }
+  50% { transform: rotate(-20deg) translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-hero::before,
+  .pet-hero::after {
+    animation: none;
+  }
+}
+
+/* ---------- Assistente flutuante ---------- */
+.pet-assistente {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1040;
+}
+
+.pet-assistente-botao {
+  width: 60px;
+  height: 60px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pet-link);
+  color: #fff;
+  font-size: 1.6rem;
+  box-shadow: 0 10px 24px rgba(31, 22, 64, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: pet-assistente-flutuar 3s ease-in-out infinite;
+  transition: transform 0.15s ease;
+}
+
+.pet-assistente-botao:hover,
+.pet-assistente-botao:focus-visible {
+  transform: scale(1.06);
+}
+
+.pet-assistente-painel {
+  position: absolute;
+  right: 0;
+  bottom: 74px;
+  width: min(360px, calc(100vw - 40px));
+  height: 480px;
+  max-height: calc(100vh - 120px);
+  display: flex;
+  flex-direction: column;
+  background: var(--pet-surface);
+  border: 1px solid var(--pet-border);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(31, 22, 64, 0.25);
+  overflow: hidden;
+  transform-origin: bottom right;
+  animation: pet-abrir 0.22s ease-out;
+}
+
+.pet-assistente-painel[hidden] {
+  display: none;
+}
+
+.pet-assistente-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--pet-link);
+  color: #fff;
+}
+
+.pet-assistente-mensagens {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pet-msg {
+  max-width: 85%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  animation: pet-abrir 0.2s ease-out;
+}
+
+.pet-msg-bot {
+  align-self: flex-start;
+  background: var(--pet-surface-2);
+  color: var(--pet-text);
+  border-bottom-left-radius: 4px;
+}
+
+.pet-msg-usuario {
+  align-self: flex-end;
+  background: var(--pet-link);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+/* Três bolinhas pulando enquanto o assistente "digita" */
+.pet-digitando {
+  display: flex;
+  gap: 4px;
+  padding: 12px 14px;
+}
+
+.pet-digitando span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pet-link);
+  opacity: 0.4;
+  animation: pet-digitando 1s ease-in-out infinite;
+}
+
+.pet-digitando span:nth-child(2) { animation-delay: 0.15s; }
+.pet-digitando span:nth-child(3) { animation-delay: 0.3s; }
+
+.pet-assistente-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px 10px;
+}
+
+.pet-assistente-chip {
+  border: 1px solid var(--pet-border);
+  background: var(--pet-surface);
+  color: var(--pet-link);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  transition: background-color 0.15s ease;
+}
+
+.pet-assistente-chip:hover,
+.pet-assistente-chip:focus-visible {
+  background: var(--pet-surface-2);
+}
+
+.pet-assistente-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--pet-border);
+}
+
+.pet-assistente-form .btn {
+  flex-shrink: 0;
+}
+
+@keyframes pet-assistente-flutuar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes pet-digitando {
+  0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-assistente-botao,
+  .pet-assistente-painel,
+  .pet-msg,
+  .pet-digitando span {
+    animation: none;
+  }
+}
+
+/* Relógio da topbar (horário de São Paulo) */
+.pet-relogio {
+  align-items: center;
+  gap: 6px;
+  height: 31px;
+  padding: 0 10px;
+  border: 1px solid var(--pet-border);
+  border-radius: 8px;
+  color: var(--pet-text);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pet-relogio i {
+  color: var(--pet-link);
+}
+
+/* Nome do animal na lista: link discreto que sublinha ao passar o mouse */
+.pet-nome {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pet-nome:hover,
+.pet-nome:focus-visible {
+  color: var(--pet-link);
+  text-decoration: underline;
+}
+
+/* Saudação: cada letra sobe e aparece (o JS cria um span por letra) */
+.pet-letra {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.45em);
+  animation: pet-letra-surgir 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes pet-letra-surgir {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Botão de cadastro dentro do banner */
+.pet-hero-acao {
+  padding: 0.7rem 1.2rem;
+}
+
+@media (max-width: 575.98px) {
+  .pet-hero-acao {
+    width: 100%;
+  }
 }
 
 .pet-hero .paw-lg {
@@ -477,6 +752,15 @@ html[data-bs-theme="dark"] .pet-auth-body {
   height: 100%;
 }
 
+.pet-stat {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pet-stat:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(75, 49, 145, 0.12);
+}
+
 .pet-stat-icon {
   width: 44px;
   height: 44px;
@@ -486,6 +770,19 @@ html[data-bs-theme="dark"] .pet-auth-body {
   justify-content: center;
   font-size: 1.25rem;
   flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+.pet-stat:hover .pet-stat-icon {
+  transform: scale(1.1) rotate(-8deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-stat,
+  .pet-stat-icon {
+    transition: none !important;
+    transform: none !important;
+  }
 }
 
 .pet-stat-value {
@@ -753,6 +1050,147 @@ select.pet-search-input {
 .pet-action:hover {
   color: #fff;
   filter: brightness(0.92);
+}
+
+/* Botão de três pontinhos: abre o menu de ações extras (Excluir) */
+.pet-action-menu {
+  background: transparent;
+  border: 1px solid var(--pet-border);
+  color: var(--pet-text);
+}
+
+.pet-action-menu:hover,
+.pet-action-menu:focus-visible {
+  color: var(--pet-text);
+  background: var(--pet-surface-2, transparent);
+  filter: none;
+}
+
+/* Porte clicável: abre o resumo de saúde do animal */
+.pet-porte-btn {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.pet-porte-btn:hover,
+.pet-porte-btn:focus-visible {
+  transform: translateY(-1px);
+  filter: brightness(0.95);
+}
+
+.pet-modal-saude {
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.pet-modal-saude .modal-body {
+  padding: 1.25rem 1.5rem;
+}
+
+.pet-saude-titulo {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pet-text-muted, #6b6880);
+  margin-bottom: 6px;
+}
+
+/* Os três pontinhos giram ao abrir o menu */
+.pet-action-menu i {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+.pet-action-menu[aria-expanded="true"] {
+  border-color: var(--pet-link);
+  color: var(--pet-link);
+}
+
+.pet-action-menu[aria-expanded="true"] i {
+  transform: rotate(90deg);
+}
+
+/* Menu de ações: cartão arredondado que desliza ao abrir */
+.pet-acoes-menu {
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid var(--pet-border);
+  border-radius: 12px;
+  background: var(--pet-surface);
+  box-shadow: 0 12px 28px rgba(31, 22, 64, 0.18);
+  transform-origin: top right;
+  animation: pet-abrir 0.22s ease-out;
+}
+
+.pet-acoes-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-weight: 500;
+  color: var(--pet-text);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.pet-acoes-menu .dropdown-item:hover,
+.pet-acoes-menu .dropdown-item:focus {
+  background: var(--pet-surface-2);
+  color: var(--pet-text);
+  transform: translateX(3px);
+}
+
+.pet-acoes-menu .dropdown-divider {
+  margin: 6px 4px;
+}
+
+/* Ícone colorido de cada ação */
+.pet-acao-icone {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: #2b2140;
+}
+
+.pet-acao-icone.view,
+.pet-acao-icone.delete {
+  color: #fff;
+}
+
+.pet-acao-icone.view { background: var(--pet-view); }
+.pet-acao-icone.edit { background: var(--pet-edit); }
+.pet-acao-icone.delete { background: var(--pet-delete); }
+
+/* Na lista do celular, o botão de três pontinhos fica à direita, sem esticar */
+.pet-mcard-actions {
+  justify-content: flex-end;
+}
+
+.pet-mcard-actions .pet-action.pet-action-menu {
+  flex: none;
+  width: 44px;
+  height: 38px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-acoes-menu,
+  .pet-acoes-menu .dropdown-item,
+  .pet-action-menu i {
+    animation: none;
+    transition: none;
+  }
+
+  .pet-acoes-menu .dropdown-item:hover,
+  .pet-acoes-menu .dropdown-item:focus {
+    transform: none;
+  }
 }
 
 .pet-action.view { background: var(--pet-view); }

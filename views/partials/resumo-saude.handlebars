@@ -1,0 +1,55 @@
+<div class="d-flex align-items-center gap-3 mb-4">
+  {{#if (eq animal.especie 'Cão')}}
+    <img class="pet-avatar" style="width:56px;height:56px" src="/img/avatar-max.png" alt="">
+  {{else if (eq animal.especie 'Gato')}}
+    <img class="pet-avatar" style="width:56px;height:56px" src="/img/avatar-luna.png" alt="">
+  {{else}}
+    <span class="pet-initials" style="width:56px;height:56px">{{inicial animal.nome}}</span>
+  {{/if}}
+  <div>
+    <div class="fw-semibold fs-5">{{animal.nome}}</div>
+    <div class="text-muted small">{{tv 'especie' animal.especie}} &middot; {{tv 'porte' animal.porte}}</div>
+  </div>
+</div>
+
+<section class="pet-saude-bloco mb-3">
+  <h3 class="pet-saude-titulo">{{t 'saude.faseVida'}}</h3>
+  {{#if (eq saude.faseVida 'filhote')}}
+    <span class="pet-chip"><i class="bi bi-stars" style="color:#e8a400"></i> {{t 'saude.filhote'}}</span>
+  {{else if (eq saude.faseVida 'adulto')}}
+    <span class="pet-chip"><i class="bi bi-check2-circle" style="color:#2e9e4f"></i> {{t 'saude.adulto'}}</span>
+  {{else}}
+    <span class="pet-chip text-muted"><i class="bi bi-question-circle"></i> {{t 'saude.idadeNaoInformada'}}</span>
+  {{/if}}
+</section>
+
+<section class="pet-saude-bloco mb-3">
+  <h3 class="pet-saude-titulo">{{t 'saude.peso'}}</h3>
+  {{#if (eq saude.pesoStatus 'semPeso')}}
+    <p class="mb-1 text-muted">{{t 'saude.pesoNaoInformado'}}</p>
+  {{else}}
+    <p class="mb-1 fs-5 fw-semibold">{{saude.pesoAtual}} kg</p>
+    {{#if (eq saude.pesoStatus 'dentro')}}
+      <p class="mb-1 text-success"><i class="bi bi-check-circle-fill me-1"></i>{{t 'saude.pesoDentro' porte=(tv 'porte' animal.porte)}}</p>
+    {{else}}
+      <p class="mb-1 text-warning-emphasis"><i class="bi bi-exclamation-triangle-fill me-1"></i>{{t 'saude.pesoFora' porte=(tv 'porte' animal.porte)}}</p>
+    {{/if}}
+  {{/if}}
+  <p class="small text-muted mb-0">{{t 'saude.faixas' p=saude.limitePequeno m=saude.limiteMedio}}</p>
+</section>
+
+<section class="pet-saude-bloco mb-4">
+  <h3 class="pet-saude-titulo">{{t 'saude.vacinasTitulo'}}</h3>
+  {{#if saude.resumo.total}}
+    <p class="mb-1">{{t 'saude.resumoVacinas' emDia=saude.resumo.emDia breve=saude.resumo.breve vencidas=saude.resumo.vencidas}}</p>
+    {{#if saude.proxima}}
+      <p class="mb-0 small text-muted">{{t 'saude.proximaPainel' descricao=saude.proxima.descricao data=saude.proxima.validade}}</p>
+    {{/if}}
+  {{else}}
+    <p class="mb-0 text-muted">{{t 'saude.naoRegistradas'}}</p>
+  {{/if}}
+</section>
+
+<p class="small text-muted border-top pt-3 mb-3">{{t 'saude.aviso'}}</p>
+<a href="/animais/{{animal.id}}/saude" class="btn btn-pet-primary w-100 mb-2"><i class="bi bi-heart-pulse me-1"></i> {{t 'saude.abrirHistorico'}}</a>
+<a href="/animais/{{animal.id}}" class="btn btn-outline-secondary w-100">{{t 'tabela.verDetalhes'}}</a>
