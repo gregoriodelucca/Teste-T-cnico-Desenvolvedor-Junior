@@ -9,7 +9,7 @@
   </a>
   <a class="pet-nav-link {{#if (eq activePage 'animais')}}active{{/if}}" href="/#lista"
      {{#if (eq activePage 'animais')}}aria-current="page"{{/if}}>
-    <i class="bi bi-list-ul"></i> {{t 'nav.animais'}}
+    {{> paw class="pet-nav-paw"}} {{t 'nav.animais'}}
   </a>
   <a class="pet-nav-link {{#if (eq activePage 'cadastro')}}active{{/if}}" href="/animais/novo"
      {{#if (eq activePage 'cadastro')}}aria-current="page"{{/if}}>

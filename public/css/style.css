@@ -317,6 +317,14 @@ html[data-bs-theme="dark"] .pet-auth-body {
   text-align: center;
 }
 
+/* Patinha do item "Animais" (mesmo tamanho dos outros ícones) */
+.pet-nav-link .pet-nav-paw {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  color: #fff;
+}
+
 .pet-side-foot {
   margin-top: auto;
   padding: 0 18px 20px;
@@ -586,6 +594,55 @@ html[data-bs-theme="dark"] .pet-auth-body {
 .btn-pet-search:hover {
   background: var(--pet-primary-hover);
   color: #fff;
+}
+
+/* Animação discreta dos botões "Cadastrar Novo Animal" e "Buscar" */
+.btn-pet-primary,
+.btn-pet-search {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.btn-pet-primary:hover,
+.btn-pet-search:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(75, 49, 145, 0.25);
+}
+
+.btn-pet-primary:active,
+.btn-pet-search:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* O "+" gira ao passar o mouse no botão de cadastro */
+.btn-pet-primary .bi-plus-lg {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+.btn-pet-primary:hover .bi-plus-lg {
+  transform: rotate(90deg);
+}
+
+/* A lupa balança ao passar o mouse no botão de busca */
+.btn-pet-search:hover .bi-search {
+  animation: pet-lupa 0.6s ease-in-out;
+}
+
+@keyframes pet-lupa {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-14deg); }
+  60% { transform: rotate(10deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-pet-primary,
+  .btn-pet-search,
+  .btn-pet-primary .bi-plus-lg,
+  .btn-pet-search:hover .bi-search {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
 }
 
 .pet-search-wrap {
