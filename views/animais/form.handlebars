@@ -1,0 +1,92 @@
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <a href="/" class="btn btn-link px-0 mb-2">&larr; {{t 'detalhe.voltar'}}</a>
+
+    <div class="pet-card">
+      <div class="p-4 border-bottom">
+        <h1 class="pet-card-title">{{titulo}}</h1>
+      </div>
+
+      <div class="p-4">
+        {{#if erros.geral}}
+          <div class="alert alert-danger" role="alert">
+            <i class="bi bi-exclamation-octagon-fill me-1"></i> {{erros.geral}}
+          </div>
+        {{/if}}
+
+        <form method="post" action="{{action}}" novalidate>
+          <div class="row g-3">
+
+            <div class="col-md-6">
+              <label for="nome" class="form-label">{{t 'form.nome'}}</label>
+              <input type="text" id="nome" name="nome" value="{{animal.nome}}"
+                     class="form-control {{#if erros.nome}}is-invalid{{/if}}" required maxlength="80">
+              {{#if erros.nome}}<div class="invalid-feedback">{{erros.nome}}</div>{{/if}}
+            </div>
+
+            <div class="col-md-6">
+              <label for="tutor" class="form-label">{{t 'form.tutor'}}</label>
+              <input type="text" id="tutor" name="tutor" value="{{animal.tutor}}"
+                     class="form-control {{#if erros.tutor}}is-invalid{{/if}}" required maxlength="80">
+              {{#if erros.tutor}}<div class="invalid-feedback">{{erros.tutor}}</div>{{/if}}
+            </div>
+
+            <div class="col-md-6">
+              <label for="especie" class="form-label">{{t 'form.especie'}}</label>
+              <select id="especie" name="especie" class="form-select {{#if erros.especie}}is-invalid{{/if}}" required>
+                <option value="">{{t 'form.selecione'}}</option>
+                {{#each especies}}
+                  <option value="{{nome}}" {{#if selecionada}}selected{{/if}}>{{tv 'especie' nome}}</option>
+                {{/each}}
+              </select>
+              {{#if erros.especie}}<div class="invalid-feedback">{{erros.especie}}</div>{{/if}}
+            </div>
+
+            <div class="col-md-6">
+              <label for="raca" class="form-label">{{t 'form.raca'}}</label>
+              <input type="text" id="raca" name="raca" value="{{animal.raca}}"
+                     class="form-control" maxlength="80">
+            </div>
+
+            <div class="col-sm-6">
+              <label for="porte" class="form-label">{{t 'form.porte'}}</label>
+              <select id="porte" name="porte" class="form-select {{#if erros.porte}}is-invalid{{/if}}" required>
+                <option value="">{{t 'form.selecione'}}</option>
+                {{#each portes}}
+                  <option value="{{nome}}" {{#if selecionado}}selected{{/if}}>{{tv 'porte' nome}}</option>
+                {{/each}}
+              </select>
+              {{#if erros.porte}}<div class="invalid-feedback">{{erros.porte}}</div>{{/if}}
+            </div>
+
+            <div class="col-sm-6">
+              <label for="idade" class="form-label">{{t 'form.idade'}}</label>
+              <input type="number" id="idade" name="idade" value="{{animal.idade}}"
+                     class="form-control {{#if erros.idade}}is-invalid{{/if}}" min="0" max="100" step="1">
+              {{#if erros.idade}}<div class="invalid-feedback">{{erros.idade}}</div>{{/if}}
+            </div>
+
+            <div class="col-sm-6">
+              <label for="telefone" class="form-label">{{t 'form.telefone'}}</label>
+              <input type="tel" id="telefone" name="telefone" value="{{animal.telefone}}"
+                     class="form-control {{#if erros.telefone}}is-invalid{{/if}}" placeholder="(11) 91234-5678">
+              {{#if erros.telefone}}<div class="invalid-feedback">{{erros.telefone}}</div>{{/if}}
+            </div>
+
+            <div class="col-sm-6">
+              <label for="peso" class="form-label">{{t 'form.peso'}}</label>
+              <input type="text" inputmode="decimal" id="peso" name="peso" value="{{animal.peso}}"
+                     class="form-control {{#if erros.peso}}is-invalid{{/if}}" placeholder="{{t 'form.exemploPeso'}}">
+              {{#if erros.peso}}<div class="invalid-feedback">{{erros.peso}}</div>{{/if}}
+            </div>
+          </div>
+
+          <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 mt-4">
+            <a href="/" class="btn btn-outline-secondary">{{t 'form.cancelar'}}</a>
+            <button type="submit" class="btn btn-pet-primary">{{t 'form.salvar'}}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

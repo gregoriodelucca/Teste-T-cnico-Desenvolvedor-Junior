@@ -1,0 +1,114 @@
+<section class="pet-hero mb-4">
+  {{> paw class="paw-lg"}}
+  <div>
+    <h1>{{t 'inicio.bemVindo'}}</h1>
+    <p>{{t 'inicio.descricao'}}</p>
+  </div>
+</section>
+
+{{!-- Resumo geral --}}
+<section class="row g-3 mb-4" aria-label="{{t 'inicio.resumo'}}">
+  <div class="col-6 col-lg-4">
+    <div class="pet-stat">
+      <span class="pet-stat-icon" style="background:#e9f1ff;color:#1c7efd"><i class="bi bi-heart-pulse-fill"></i></span>
+      <div><div class="pet-stat-value">{{resumo.total}}</div><div class="pet-stat-label">{{t 'inicio.cadastrados'}}</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-4">
+    <div class="pet-stat">
+      <span class="pet-stat-icon" style="background:#e8f7ec;color:#2e9e4f"><i class="bi bi-people-fill"></i></span>
+      <div><div class="pet-stat-value">{{resumo.tutores}}</div><div class="pet-stat-label">{{t 'inicio.tutores'}}</div></div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="pet-stat">
+      <span class="pet-stat-icon" style="background:#f1ebfc;color:#6440b2"><i class="bi bi-collection-fill"></i></span>
+      <div><div class="pet-stat-value">{{resumo.especies}}</div><div class="pet-stat-label">{{t 'inicio.especies'}}</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="pet-card p-3 p-lg-4 mb-4" id="lista">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h2 class="pet-card-title">{{> paw class="paw-sm"}} {{t 'inicio.listaTitulo'}}</h2>
+    <a href="/animais/novo" class="btn btn-pet-primary">
+      <i class="bi bi-plus-lg me-1"></i> {{t 'inicio.cadastrarNovo'}}
+    </a>
+  </div>
+
+  {{!-- Busca dinâmica: cada alteração atualiza apenas a tabela --}}
+  <div class="row g-2 mb-3">
+    <div class="col-md-5 col-lg-4">
+      <label for="campo" class="visually-hidden">{{t 'inicio.pesquisarPor'}}</label>
+      <select id="campo" name="campo" class="form-select pet-search-input"
+              hx-get="/"
+              hx-trigger="change"
+              hx-include="#busca, #ordem, #dir"
+              hx-target="#tabela-animais"
+              hx-push-url="true"
+              hx-indicator="#tabela-animais, #carregando">
+        {{#each opcoesCampo}}
+          <option value="{{valor}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>
+        {{/each}}
+      </select>
+    </div>
+
+    <div class="col-md-7 col-lg-6">
+      <div class="pet-search-wrap">
+        <i class="bi bi-search"></i>
+        <input type="search" id="busca" name="q" value="{{q}}"
+               class="form-control pet-search-input"
+               placeholder="{{t 'inicio.digiteBusca'}}"
+               aria-label="{{t 'inicio.digiteParaPesquisar'}}"
+               autocomplete="off"
+               hx-get="/"
+               hx-trigger="input changed delay:300ms, search"
+               hx-include="#campo, #ordem, #dir"
+               hx-target="#tabela-animais"
+               hx-push-url="true"
+               hx-indicator="#tabela-animais, #carregando">
+      </div>
+    </div>
+
+    <div class="col-md-12 col-lg-2 d-flex align-items-center gap-2">
+      <button type="button" class="btn btn-pet-search w-100 text-nowrap"
+              hx-get="/"
+              hx-include="#busca, #campo, #ordem, #dir"
+              hx-target="#tabela-animais"
+              hx-push-url="true"
+              hx-indicator="#tabela-animais, #carregando">
+        <i class="bi bi-search me-1"></i>{{t 'inicio.buscar'}}
+      </button>
+      <span id="carregando" class="spinner-border spinner-border-sm text-primary htmx-indicator" role="status">
+        <span class="visually-hidden">{{t 'inicio.pesquisando'}}</span>
+      </span>
+    </div>
+  </div>
+
+  <div id="tabela-animais" aria-live="polite">
+    {{> tabela-animais}}
+  </div>
+</section>
+
+<div class="row g-4" id="sobre">
+  <div class="col-lg-6">
+    <section class="pet-card p-4 h-100">
+      <h2 class="pet-card-title">{{> paw class="paw-sm"}} {{t 'inicio.sobreTitulo'}}</h2>
+      <p class="text-muted mt-2 mb-3">{{t 'inicio.sobreFrase'}}</p>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="pet-chip"><i class="bi bi-heart-fill text-danger"></i> {{t 'inicio.bemEstar'}}</span>
+        <span class="pet-chip"><i class="bi bi-shield-check" style="color:#2aa7c9"></i> {{t 'inicio.seguranca'}}</span>
+        <span class="pet-chip"><i class="bi bi-balloon-heart-fill" style="color:#3b82f6"></i> {{t 'inicio.diversao'}}</span>
+        <span class="pet-chip"><i class="bi bi-heart-fill text-danger"></i> {{t 'inicio.muitoAmor'}}</span>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-6">
+    <div class="pet-banner h-100">
+      <picture>
+        <source media="(min-width: 992px)" srcset="/img/banner-pets-desk.png">
+        <img src="/img/banner-pets.png" alt="{{t 'banner.alt'}}">
+      </picture>
+    </div>
+  </div>
+</div>

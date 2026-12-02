@@ -1,0 +1,57 @@
+<section class="pet-hero mb-4">
+  {{> paw class="paw-lg"}}
+  <div>
+    <h1>{{t 'inicio.sobreTitulo'}}</h1>
+    <p>{{t 'inicio.sobreFrase'}}</p>
+  </div>
+</section>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="pet-card p-4 p-lg-5 h-100">
+      <h2 class="pet-card-title mb-3">{{t 'sobre.proposito'}}</h2>
+      <p>{{t 'sobre.p1'}}</p>
+      <p class="mb-0">{{t 'sobre.p2'}}</p>
+    </section>
+  </div>
+  <div class="col-lg-5">
+    <div class="pet-banner h-100">
+      <picture>
+        <source media="(min-width: 992px)" srcset="/img/banner-pets-desk.png">
+        <img src="/img/banner-pets.png" alt="{{t 'banner.alt'}}">
+      </picture>
+    </div>
+  </div>
+</div>
+
+<h2 class="pet-card-title mt-5 mb-3">{{t 'sobre.valores'}}</h2>
+<div class="row g-3">
+  <div class="col-6 col-lg-3">
+    <div class="pet-card p-4 h-100 text-center">
+      <i class="bi bi-heart-fill text-danger fs-2"></i>
+      <h3 class="h6 mt-3 mb-1">{{t 'inicio.bemEstar'}}</h3>
+      <p class="text-muted small mb-0">{{t 'sobre.bemEstarDesc'}}</p>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="pet-card p-4 h-100 text-center">
+      <i class="bi bi-shield-check fs-2" style="color:#2aa7c9"></i>
+      <h3 class="h6 mt-3 mb-1">{{t 'inicio.seguranca'}}</h3>
+      <p class="text-muted small mb-0">{{t 'sobre.segurancaDesc'}}</p>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="pet-card p-4 h-100 text-center">
+      <i class="bi bi-balloon-heart-fill fs-2" style="color:#3b82f6"></i>
+      <h3 class="h6 mt-3 mb-1">{{t 'inicio.diversao'}}</h3>
+      <p class="text-muted small mb-0">{{t 'sobre.diversaoDesc'}}</p>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="pet-card p-4 h-100 text-center">
+      <i class="bi bi-heart-fill text-danger fs-2"></i>
+      <h3 class="h6 mt-3 mb-1">{{t 'inicio.muitoAmor'}}</h3>
+      <p class="text-muted small mb-0">{{t 'sobre.amorDesc'}}</p>
+    </div>
+  </div>
+</div>

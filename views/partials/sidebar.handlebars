@@ -1,0 +1,31 @@
+<a href="/" class="text-decoration-none">
+  <img src="/img/logo.png" alt="PetHouse" class="pet-logo">
+</a>
+
+<nav class="pet-nav" aria-label="{{t 'nav.principal'}}">
+  <a class="pet-nav-link {{#if (eq activePage 'dashboard')}}active{{/if}}" href="/"
+     {{#if (eq activePage 'dashboard')}}aria-current="page"{{/if}}>
+    <i class="bi bi-house-fill"></i> {{t 'nav.inicio'}}
+  </a>
+  <a class="pet-nav-link {{#if (eq activePage 'animais')}}active{{/if}}" href="/#lista"
+     {{#if (eq activePage 'animais')}}aria-current="page"{{/if}}>
+    <i class="bi bi-list-ul"></i> {{t 'nav.animais'}}
+  </a>
+  <a class="pet-nav-link {{#if (eq activePage 'cadastro')}}active{{/if}}" href="/animais/novo"
+     {{#if (eq activePage 'cadastro')}}aria-current="page"{{/if}}>
+    <i class="bi bi-plus-lg"></i> {{t 'nav.cadastrar'}}
+  </a>
+  <a class="pet-nav-link {{#if (eq activePage 'sobre')}}active{{/if}}" href="/sobre"
+     {{#if (eq activePage 'sobre')}}aria-current="page"{{/if}}>
+    <i class="bi bi-info-circle-fill"></i> {{t 'nav.sobre'}}
+  </a>
+</nav>
+
+<div class="pet-side-foot">
+  <img src="/img/sidebar-pets.png" alt="{{t 'sidebar.cachorroGato'}}" class="pets">
+  {{#if (eq idioma 'pt')}}
+    <img src="/img/tagline.png" alt="{{t 'sidebar.tagline'}}" class="tagline">
+  {{else}}
+    <p class="pet-tagline-texto">{{t 'sidebar.tagline'}}</p>
+  {{/if}}
+</div>

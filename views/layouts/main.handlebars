@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="{{htmlLang}}" data-bs-theme="{{temaBs}}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{title}} · PetHouse</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/img/favicon-192.png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#4b3191">
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="pet-shell">
+    {{!-- Sidebar fixa (desktop) --}}
+    <aside class="pet-side pet-sidebar-desk d-none d-lg-flex">
+      {{> sidebar}}
+    </aside>
+
+    <div class="pet-main">
+      <header class="pet-topbar">
+        {{!-- Botão do menu (celular/tablet) --}}
+        <button class="btn btn-light d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuMobile" aria-controls="menuMobile" aria-label="{{t 'nav.abrirMenu'}}">
+          <i class="bi bi-list fs-4"></i>
+        </button>
+        <div class="pet-user">
+          <i class="bi bi-person-circle"></i>
+          <span class="d-none d-sm-inline">{{t 'topo.ola'}}, {{usuario.nome}}</span>
+          {{#if isAdmin}}<span class="badge text-bg-warning d-none d-md-inline">{{t 'topo.admin'}}</span>{{/if}}
+        </div>
+        <div class="ms-auto d-flex align-items-center gap-2">
+          {{> preferencias}}
+          <form method="post" action="/logout" class="m-0">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">{{t 'topo.sair'}}</button>
+          </form>
+        </div>
+      </header>
+
+      <main class="pet-content flex-grow-1">
+        {{!-- Mensagens de erro ficam até o usuário fechar --}}
+        {{#if erro}}
+          <div class="alert alert-danger alert-dismissible fade show pet-toast" role="alert">
+            <i class="bi bi-exclamation-octagon-fill me-1"></i> {{erro}}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{t 'nav.fechar'}}"></button>
+          </div>
+        {{/if}}
+
+        {{!-- Mensagens de sucesso somem sozinhas após 5 segundos --}}
+        {{#if msg}}
+          <div class="alert alert-success alert-dismissible fade show pet-toast" role="alert" data-autodismiss="5000">
+            <i class="bi bi-check-circle-fill me-1"></i> {{msg}}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{t 'nav.fechar'}}"></button>
+          </div>
+        {{/if}}
+
+        {{{body}}}
+      </main>
+    </div>
+  </div>
+
+  {{!-- Menu lateral do celular --}}
+  <div class="offcanvas offcanvas-start pet-side" tabindex="-1" id="menuMobile" aria-labelledby="menuMobileLabel">
+    <div class="offcanvas-header pb-0">
+      <h2 class="offcanvas-title visually-hidden" id="menuMobileLabel">{{t 'nav.menu'}}</h2>
+      <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="offcanvas" aria-label="{{t 'nav.fechar'}}"></button>
+    </div>
+    <div class="offcanvas-body p-0 d-flex flex-column">
+      {{> sidebar}}
+    </div>
+  </div>
+
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/vendor/htmx/htmx.min.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/preferencias.js"></script>
+</body>
+</html>

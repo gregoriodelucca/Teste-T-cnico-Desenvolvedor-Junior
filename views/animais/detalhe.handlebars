@@ -1,0 +1,52 @@
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <a href="/" class="btn btn-link px-0 mb-2">&larr; {{t 'detalhe.voltar'}}</a>
+
+    <div class="pet-card">
+      <div class="p-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3">
+          {{#if (eq animal.especie 'Cão')}}
+            <img class="pet-avatar" style="width:64px;height:64px" src="/img/avatar-max.png" alt="">
+          {{else if (eq animal.especie 'Gato')}}
+            <img class="pet-avatar" style="width:64px;height:64px" src="/img/avatar-luna.png" alt="">
+          {{else}}
+            <span class="pet-initials" style="width:64px;height:64px;font-size:1.4rem">{{inicial animal.nome}}</span>
+          {{/if}}
+          <div>
+            <h1 class="pet-card-title">{{animal.nome}}</h1>
+            <div class="d-flex gap-2 mt-1">
+              <span class="pet-especie">{{tv 'especie' animal.especie}}</span>
+              <span class="pet-badge {{slug animal.porte}}">{{tv 'porte' animal.porte}}</span>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="/animais/{{animal.id}}/editar" class="pet-action edit"><i class="bi bi-pencil-fill"></i> {{t 'tabela.editar'}}</a>
+          {{#if isAdmin}}<a href="/animais/{{animal.id}}/excluir" class="pet-action delete"><i class="bi bi-trash-fill"></i> {{t 'tabela.excluir'}}</a>{{/if}}
+        </div>
+      </div>
+
+      <div class="p-4">
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-muted">{{t 'tabela.raca'}}</dt>
+          <dd class="col-sm-8">{{#if animal.raca}}{{animal.raca}}{{else}}&mdash;{{/if}}</dd>
+
+          <dt class="col-sm-4 text-muted">{{t 'tabela.idade'}}</dt>
+          <dd class="col-sm-8">{{#if animal.idade}}{{animal.idade}} {{#if (eq animal.idade 1)}}{{t 'tabela.ano'}}{{else}}{{t 'tabela.anos'}}{{/if}}{{else}}{{#if (eq animal.idade 0)}}{{t 'detalhe.filhoteDetalhe'}}{{else}}&mdash;{{/if}}{{/if}}</dd>
+
+          <dt class="col-sm-4 text-muted">{{t 'detalhe.peso'}}</dt>
+          <dd class="col-sm-8">{{#if animal.peso}}{{animal.peso}} kg{{else}}&mdash;{{/if}}</dd>
+
+          <dt class="col-sm-4 text-muted">{{t 'tabela.tutor'}}</dt>
+          <dd class="col-sm-8">{{animal.tutor}}</dd>
+
+          <dt class="col-sm-4 text-muted">{{t 'tabela.telefone'}}</dt>
+          <dd class="col-sm-8">{{#if animal.telefone}}<a href="tel:{{animal.telefone}}" class="link-primary">{{animal.telefone}}</a>{{else}}&mdash;{{/if}}</dd>
+
+          <dt class="col-sm-4 text-muted">{{t 'detalhe.cadastradoEm'}}</dt>
+          <dd class="col-sm-8 mb-0">{{animal.criado_em}}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>

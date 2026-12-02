@@ -1,0 +1,488 @@
+// Testes finais de ponta a ponta: sobe o servidor com um banco temporário
+// (separado do banco real), testa cada funcionalidade pelo HTTP e confere
+// os dados diretamente no SQLite.
+const assert = require('assert');
+const { spawn, execFileSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+const sqlite3 = require('sqlite3');
+
+const ROOT = path.join(__dirname, '..');
+const DB = path.join(__dirname, 'e2e-pethouse.db');
+const PORT = 3100;
+const BASE = `http://localhost:${PORT}`;
+const ENV = { ...process.env, DB_FILE: DB, PORT: String(PORT), SESSION_SECRET: 'segredo-de-teste-e2e' };
+
+const ADMIN = { login: 'admin', senha: 'senha-forte-123' };
+const FUNCIONARIO = { login: 'funcionario', senha: 'senha-func-123' };
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---------- servidor ----------
+let servidor = null;
+
+function iniciarServidor() {
+  const p = spawn(process.execPath, ['server.js'], { cwd: ROOT, env: ENV, stdio: 'ignore' });
+  servidor = p;
+  return esperarServidor();
+}
+
+async function esperarServidor() {
+  for (let i = 0; i < 60; i++) {
+    try {
+      await fetch(BASE + '/login');
+      return;
+    } catch {
+      await sleep(100);
+    }
+  }
+  throw new Error('o servidor não subiu a tempo');
+}
+
+function pararServidor() {
+  return new Promise((resolve) => {
+    if (!servidor) return resolve();
+    servidor.on('exit', () => resolve());
+    servidor.kill();
+    servidor = null;
+  });
+}
+
+// ---------- HTTP ----------
+// Sessão atual do teste (cookie do admin após o login). Pode ser trocada por requisição.
+let sessao = null;
+
+async function http(method, url, { form, htmx, cookie = sessao } = {}) {
+  const headers = {};
+  if (htmx) headers['HX-Request'] = 'true';
+  if (cookie) headers['Cookie'] = cookie;
+  let body;
+  if (form) {
+    body = new URLSearchParams(form).toString();
+    headers['Content-Type'] = 'application/x-www-form-urlencoded';
+  }
+  const r = await fetch(BASE + url, { method, headers, body, redirect: 'manual' });
+  const setCookie = r.headers.get('set-cookie') || '';
+  return {
+    status: r.status,
+    location: r.headers.get('location') || '',
+    hxRedirect: r.headers.get('hx-redirect') || '',
+    setCookie,
+    html: await r.text(),
+  };
+}
+
+// Faz login e devolve o cookie de sessão ("pethouse.sid=...")
+async function entrar({ login, senha }) {
+  const r = await http('POST', '/login', { form: { login, senha }, cookie: null });
+  assert.strictEqual(r.status, 302, 'login deveria redirecionar');
+  const m = r.setCookie.match(/pethouse\.sid=[^;]+/);
+  assert.ok(m, 'o servidor não enviou o cookie de sessão');
+  return m[0];
+}
+
+// ---------- banco (leitura direta) ----------
+function consultar(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    const db = new sqlite3.Database(DB, sqlite3.OPEN_READONLY, (err) => {
+      if (err) return reject(err);
+      db.all(sql, params, (e, rows) => {
+        db.close();
+        e ? reject(e) : resolve(rows);
+      });
+    });
+  });
+}
+
+const contarAnimais = async () => (await consultar('SELECT COUNT(*) AS t FROM animais'))[0].t;
+const idPorNome = async (nome) => {
+  const r = await consultar('SELECT id FROM animais WHERE nome = ?', [nome]);
+  return r.length ? r[0].id : null;
+};
+
+// Dados válidos de um animal de teste
+const NOVO = {
+  nome: 'Pluto', tutor: 'Carla Mendes', raca: 'Beagle', idade: '3',
+  porte: 'Médio', telefone: '(21) 98888-7777', especie: 'Cão', peso: '9,5',
+};
+
+// ---------- runner ----------
+const testes = [];
+const teste = (nome, fn) => testes.push({ nome, fn });
+
+// ---------- login e permissões ----------
+teste('sem login, a página inicial redireciona para /login', async () => {
+  const r = await http('GET', '/', { cookie: null });
+  assert.strictEqual(r.status, 302);
+  assert.strictEqual(r.location, '/login');
+});
+
+teste('sem login, requisição HTMX recebe HX-Redirect (não devolve a tabela)', async () => {
+  const r = await http('GET', '/?q=Rex', { htmx: true, cookie: null });
+  assert.strictEqual(r.status, 401);
+  assert.strictEqual(r.hxRedirect, '/login');
+  assert.doesNotMatch(r.html, /Mostrando/);
+});
+
+teste('sem login, cadastro e exclusão também ficam protegidos', async () => {
+  const antes = await contarAnimais();
+  const novo = await http('POST', '/animais', { form: NOVO, cookie: null });
+  assert.strictEqual(novo.status, 302);
+  assert.strictEqual(novo.location, '/login');
+  assert.strictEqual(await contarAnimais(), antes);
+});
+
+teste('login com senha errada é recusado com mensagem genérica', async () => {
+  const r = await http('POST', '/login', { form: { login: ADMIN.login, senha: 'errada-123' }, cookie: null });
+  assert.strictEqual(r.status, 401);
+  assert.match(r.html, /Usuário ou senha incorretos/);
+  assert.doesNotMatch(r.html, /pethouse\.sid=/);
+});
+
+teste('login do administrador cria sessão e leva à página inicial', async () => {
+  sessao = await entrar(ADMIN);
+  const r = await http('GET', '/');
+  assert.strictEqual(r.status, 200);
+  assert.match(r.html, /Olá, Administrador/);
+  assert.match(r.html, /Lista de Animais/);
+});
+
+teste('administrador vê o botão Excluir na visualização do animal', async () => {
+  const id = await idPorNome('Thor');
+  const r = await http('GET', `/animais/${id}`);
+  assert.match(r.html, new RegExp(`/animais/${id}/excluir"`));
+});
+
+teste('administrador vê o botão Excluir também na lista de animais', async () => {
+  const r = await http('GET', '/');
+  assert.match(r.html, /class="pet-action delete"/);
+});
+
+teste('funcionário entra, edita, mas não vê Excluir e recebe 403 ao excluir', async () => {
+  const cookieFunc = await entrar(FUNCIONARIO);
+  const id = await idPorNome('Thor');
+
+  const detalhe = await http('GET', `/animais/${id}`, { cookie: cookieFunc });
+  assert.strictEqual(detalhe.status, 200);
+  assert.doesNotMatch(detalhe.html, new RegExp(`/animais/${id}/excluir"`));
+
+  const lista = await http('GET', '/', { cookie: cookieFunc });
+  assert.doesNotMatch(lista.html, /\/excluir"/);
+
+  const edicao = await http('GET', `/animais/${id}/editar`, { cookie: cookieFunc });
+  assert.strictEqual(edicao.status, 200);
+
+  const antes = await contarAnimais();
+  const tentativa = await http('POST', `/animais/${id}/excluir`, { cookie: cookieFunc });
+  assert.strictEqual(tentativa.status, 403);
+  assert.strictEqual(await contarAnimais(), antes, 'o funcionário não pode apagar');
+});
+
+teste('funcionário ainda pode cadastrar um animal', async () => {
+  const cookieFunc = await entrar(FUNCIONARIO);
+  const antes = await contarAnimais();
+  const r = await http('POST', '/animais', { form: { ...NOVO, nome: 'Funci' }, cookie: cookieFunc });
+  assert.strictEqual(r.status, 302);
+  assert.strictEqual(await contarAnimais(), antes + 1);
+  // Limpeza feita pelo administrador
+  await http('POST', `/animais/${await idPorNome('Funci')}/excluir`);
+});
+
+// ---------- listagem, pesquisa e CRUD ----------
+teste('listagem: página inicial mostra os 13 animais em páginas de 10', async () => {
+  const r = await http('GET', '/');
+  assert.strictEqual(r.status, 200);
+  assert.match(r.html, /Lista de Animais/);
+  assert.match(r.html, /Mostrando 1 a 10 de 13 animais/);
+});
+
+teste('ordenação: nome decrescente coloca Zeca antes de Amora; crescente faz o contrário', async () => {
+  const desc = await http('GET', '/?ordem=nome&dir=desc', { htmx: true });
+  assert.match(desc.html, />Zeca</);
+  assert.doesNotMatch(desc.html, />Amora</, 'na primeira página de Z a A não deve haver Amora');
+
+  const asc = await http('GET', '/?ordem=nome&dir=asc', { htmx: true });
+  assert.match(asc.html, />Amora</);
+  assert.doesNotMatch(asc.html, />Zeca</);
+});
+
+teste('ordenação: cabeçalho ativo indica o sentido e oferece a inversão', async () => {
+  const r = await http('GET', '/?ordem=idade&dir=asc');
+  assert.match(r.html, /aria-sort="ascending"/);
+  // O HTML escapa "=" como &#x3D;; o navegador lê os dois formatos da mesma forma
+  assert.match(r.html, /ordem(=|&#x3D;)idade&amp;dir(=|&#x3D;)desc/);
+});
+
+teste('ordenação: valor inválido na URL cai para o padrão (nome, crescente)', async () => {
+  const r = await http('GET', '/?ordem=DROP%20TABLE&dir=xyz', { htmx: true });
+  assert.strictEqual(r.status, 200);
+  assert.match(r.html, />Amora</);
+  assert.match(r.html, /Mostrando 1 a 10 de 13/);
+});
+
+teste('listagem: paginação mostra a última página', async () => {
+  const r = await http('GET', '/?pagina=3');
+  assert.match(r.html, /Mostrando 11 a 13 de 13/);
+});
+
+teste('listagem: requisição HTMX devolve só a tabela (sem a página inteira)', async () => {
+  const r = await http('GET', '/?pagina=2', { htmx: true });
+  assert.doesNotMatch(r.html, /<html/);
+  assert.match(r.html, /Mostrando 11 a 13 de 13/);
+});
+
+teste('pesquisa por nome do animal retorna só o animal buscado', async () => {
+  const r = await http('GET', '/?q=Rex&campo=nome', { htmx: true });
+  assert.match(r.html, />Rex</);
+  assert.doesNotMatch(r.html, />Bidu</);
+  assert.match(r.html, /Mostrando 1 a 1 de 1/);
+});
+
+teste('pesquisa por nome do tutor retorna todos os animais dele', async () => {
+  const r = await http('GET', '/?q=Ana%20Souza&campo=tutor', { htmx: true });
+  assert.match(r.html, />Bidu</);
+  assert.match(r.html, />Rex</);
+  assert.match(r.html, /Mostrando 1 a 2 de 2/);
+});
+
+teste('pesquisa por nome do tutor não encontra pelo nome do animal', async () => {
+  const r = await http('GET', '/?q=Rex&campo=tutor', { htmx: true });
+  assert.match(r.html, /Nenhum animal encontrado/);
+});
+
+teste('pesquisa sem resultado mostra mensagem e botão para limpar', async () => {
+  const r = await http('GET', '/?q=zzqq&campo=todos', { htmx: true });
+  assert.match(r.html, /Nenhum animal encontrado para/);
+  assert.match(r.html, /Limpar busca/);
+});
+
+teste('cadastro válido grava no SQLite e redireciona com mensagem de sucesso', async () => {
+  const antes = await contarAnimais();
+  const r = await http('POST', '/animais', { form: NOVO });
+  assert.strictEqual(r.status, 302);
+  assert.match(decodeURIComponent(r.location), /Animal cadastrado com sucesso/);
+  assert.strictEqual(await contarAnimais(), antes + 1);
+
+  const [linha] = await consultar('SELECT * FROM animais WHERE nome = ?', ['Pluto']);
+  assert.strictEqual(linha.tutor, 'Carla Mendes');
+  assert.strictEqual(linha.porte, 'Médio');
+  assert.strictEqual(linha.telefone, '(21) 98888-7777');
+  assert.strictEqual(linha.idade, 3);
+  assert.strictEqual(linha.peso, 9.5);
+});
+
+teste('cadastro inválido mostra erros, não grava nada', async () => {
+  const antes = await contarAnimais();
+  const r = await http('POST', '/animais', {
+    form: { nome: 'R2', tutor: '', especie: 'Dragão', porte: 'Gigante', idade: '-2', telefone: 'abc' },
+  });
+  assert.strictEqual(r.status, 400);
+  assert.match(r.html, /deve conter apenas letras/);
+  assert.match(r.html, /Informe o nome do tutor/);
+  assert.match(r.html, /A idade não pode ser negativa/);
+  assert.match(r.html, /Selecione o porte/);
+  assert.strictEqual(await contarAnimais(), antes);
+});
+
+teste('visualização mostra todos os dados do animal', async () => {
+  const id = await idPorNome('Pluto');
+  const r = await http('GET', `/animais/${id}`);
+  assert.strictEqual(r.status, 200);
+  for (const trecho of ['Pluto', 'Beagle', 'Carla Mendes', '(21) 98888-7777', 'Médio']) {
+    assert.ok(r.html.includes(trecho), `falta "${trecho}" na visualização`);
+  }
+});
+
+teste('visualização de id inexistente ou inválido retorna 404', async () => {
+  assert.strictEqual((await http('GET', '/animais/99999')).status, 404);
+  assert.strictEqual((await http('GET', '/animais/abc')).status, 404);
+});
+
+teste('edição: formulário vem preenchido e a alteração é gravada', async () => {
+  const id = await idPorNome('Pluto');
+  const form = await http('GET', `/animais/${id}/editar`);
+  assert.strictEqual(form.status, 200);
+  assert.match(form.html, /value="Pluto"/);
+
+  const r = await http('POST', `/animais/${id}/editar`, {
+    form: { ...NOVO, nome: 'Pluto Editado', porte: 'Grande', telefone: '', idade: '4' },
+  });
+  assert.strictEqual(r.status, 302);
+  const [linha] = await consultar('SELECT * FROM animais WHERE id = ?', [id]);
+  assert.strictEqual(linha.nome, 'Pluto Editado');
+  assert.strictEqual(linha.porte, 'Grande');
+  assert.strictEqual(linha.telefone, null);
+  assert.strictEqual(linha.idade, 4);
+});
+
+teste('edição inválida não altera o registro', async () => {
+  const id = await idPorNome('Pluto Editado');
+  const r = await http('POST', `/animais/${id}/editar`, { form: { ...NOVO, nome: 'X', idade: '-1' } });
+  assert.strictEqual(r.status, 400);
+  const [linha] = await consultar('SELECT nome, idade FROM animais WHERE id = ?', [id]);
+  assert.strictEqual(linha.nome, 'Pluto Editado');
+  assert.strictEqual(linha.idade, 4);
+});
+
+teste('exclusão exige confirmação: GET mostra a tela e não apaga', async () => {
+  const id = await idPorNome('Pluto Editado');
+  const r = await http('GET', `/animais/${id}/excluir`);
+  assert.strictEqual(r.status, 200);
+  assert.match(r.html, /Sim, excluir/);
+  assert.ok(await idPorNome('Pluto Editado'), 'o registro não deve ser apagado pelo GET');
+});
+
+teste('exclusão confirmada remove o registro do SQLite', async () => {
+  const antes = await contarAnimais();
+  const id = await idPorNome('Pluto Editado');
+  const r = await http('POST', `/animais/${id}/excluir`);
+  assert.strictEqual(r.status, 302);
+  assert.strictEqual(await contarAnimais(), antes - 1);
+  assert.strictEqual((await http('GET', `/animais/${id}`)).status, 404);
+});
+
+teste('todos os campos obrigatórios e inválidos são bloqueados', async () => {
+  const casos = {
+    'nome de 1 letra': { nome: 'A' },
+    'nome com números': { nome: 'Rex1' },
+    'tutor de 2 letras': { tutor: 'Al' },
+    'telefone com DDD inválido': { telefone: '(05) 91234-5678' },
+    'telefone curto': { telefone: '1234' },
+    'porte vazio': { porte: '' },
+    'espécie inválida': { especie: 'Dragão' },
+    'peso zero': { peso: '0' },
+    'idade acima de 100': { idade: '101' },
+    'idade fracionada': { idade: '2,5' },
+  };
+  const antes = await contarAnimais();
+  for (const [nome, alteracao] of Object.entries(casos)) {
+    const r = await http('POST', '/animais', { form: { ...NOVO, ...alteracao } });
+    assert.strictEqual(r.status, 400, `"${nome}" deveria ser bloqueado`);
+  }
+  assert.strictEqual(await contarAnimais(), antes, 'nenhum caso inválido pode gravar');
+});
+
+teste('resumo mostra total, tutores e espécies', async () => {
+  const r = await http('GET', '/');
+  assert.match(r.html, /Animais cadastrados/);
+  assert.match(r.html, /<div class="pet-stat-value">13<\/div>/);
+  assert.match(r.html, /<div class="pet-stat-value">9<\/div>/); // 9 tutores distintos na seed
+});
+
+teste('celular: a lista usa cartões e a tabela fica só em telas médias ou maiores', async () => {
+  const r = await http('GET', '/');
+  assert.match(r.html, /class="pet-mcard"/);
+  assert.match(r.html, /class="table-responsive d-none d-md-block"/);
+});
+
+teste('bibliotecas são servidas localmente (sem CDN)', async () => {
+  const r = await http('GET', '/');
+  assert.doesNotMatch(r.html, /cdn\.jsdelivr|unpkg\.com|fonts\.googleapis/);
+  for (const url of [
+    '/vendor/bootstrap/css/bootstrap.min.css',
+    '/vendor/bootstrap-icons/font/bootstrap-icons.min.css',
+    '/vendor/htmx/htmx.min.js',
+    '/vendor/bootstrap/js/bootstrap.bundle.min.js',
+    '/vendor/inter/inter-latin-400-normal.woff2',
+  ]) {
+    const res = await fetch(BASE + url);
+    assert.strictEqual(res.status, 200, `${url} não foi servido`);
+  }
+});
+
+teste('mensagem de sucesso fecha sozinha (data-autodismiss)', async () => {
+  const r = await http('GET', `/?msg=${encodeURIComponent('Teste de aviso')}`);
+  assert.match(r.html, /data-autodismiss="5000"/);
+  assert.match(r.html, /Teste de aviso/);
+});
+
+teste('página Sobre existe e marca "Sobre" como ativo no menu', async () => {
+  const r = await http('GET', '/sobre');
+  assert.strictEqual(r.status, 200);
+  assert.match(r.html, /Nossos valores/);
+  assert.match(r.html, /class="pet-nav-link active" href="\/sobre"/);
+});
+
+teste('telas de animal marcam "Animais" como ativo no menu', async () => {
+  const id = await idPorNome('Thor');
+  for (const url of [`/animais/${id}`, `/animais/${id}/editar`, `/animais/${id}/excluir`]) {
+    const r = await http('GET', url);
+    assert.match(r.html, /class="pet-nav-link active" href="\/#lista"/, `${url} sem menu ativo`);
+  }
+});
+
+teste('cadastro marca "Cadastrar Animal" como ativo no menu', async () => {
+  const r = await http('GET', '/animais/novo');
+  assert.match(r.html, /class="pet-nav-link active" href="\/animais\/novo"/);
+});
+
+teste('rota inexistente retorna página 404', async () => {
+  const r = await http('GET', '/nao-existe');
+  assert.strictEqual(r.status, 404);
+  assert.match(r.html, /Página não encontrada|Ops!/);
+});
+
+teste('dados persistem no SQLite após reiniciar o servidor', async () => {
+  const r = await http('POST', '/animais', { form: { ...NOVO, nome: 'Persiste' } });
+  assert.strictEqual(r.status, 302);
+
+  await pararServidor();
+  await iniciarServidor();
+
+  // A sessão fica na memória do servidor: após reiniciar, é preciso entrar de novo
+  sessao = await entrar(ADMIN);
+
+  const id = await idPorNome('Persiste');
+  assert.ok(id, 'o registro sumiu após reiniciar');
+  const pagina = await http('GET', `/animais/${id}`);
+  assert.match(pagina.html, /Persiste/);
+  assert.match(pagina.html, /Carla Mendes/);
+});
+
+teste('limpeza: remove o registro de persistência e volta a 13 animais', async () => {
+  const id = await idPorNome('Persiste');
+  await http('POST', `/animais/${id}/excluir`);
+  assert.strictEqual(await contarAnimais(), 13);
+});
+
+teste('logout encerra a sessão e bloqueia novas páginas', async () => {
+  const saida = await http('POST', '/logout');
+  assert.strictEqual(saida.status, 302);
+  assert.strictEqual(saida.location, '/login');
+
+  const depois = await http('GET', '/', { cookie: sessao });
+  assert.strictEqual(depois.status, 302);
+  assert.strictEqual(depois.location, '/login');
+});
+
+(async () => {
+  // Banco temporário, sempre recriado do zero, com um administrador e um funcionário
+  if (fs.existsSync(DB)) fs.rmSync(DB);
+  const cli = [path.join(ROOT, 'database', 'cli.js')];
+  execFileSync(process.execPath, [...cli, 'reset'], { cwd: ROOT, env: ENV, stdio: 'ignore' });
+  execFileSync(process.execPath, [...cli, 'criar-usuario', ADMIN.login, ADMIN.senha, 'Administrador', 'admin'],
+    { cwd: ROOT, env: ENV, stdio: 'ignore' });
+  execFileSync(process.execPath, [...cli, 'criar-usuario', FUNCIONARIO.login, FUNCIONARIO.senha, 'Funcionária', 'funcionario'],
+    { cwd: ROOT, env: ENV, stdio: 'ignore' });
+
+  console.log('Testes finais de ponta a ponta (PetHouse)');
+  let falhas = 0;
+  try {
+    await iniciarServidor();
+    for (const t of testes) {
+      try {
+        await t.fn();
+        console.log(`  OK     ${t.nome}`);
+      } catch (err) {
+        falhas++;
+        console.log(`  FALHA  ${t.nome}\n         ${err.message}`);
+      }
+    }
+  } finally {
+    await pararServidor();
+    if (fs.existsSync(DB)) fs.rmSync(DB);
+  }
+
+  console.log(`\n${testes.length - falhas}/${testes.length} testes passaram.`);
+  process.exit(falhas ? 1 : 0);
+})();

@@ -1,0 +1,7 @@
+node_modules/
+npm-debug.log
+data/
+backups/
+*.db
+test/*.db
+.env

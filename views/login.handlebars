@@ -1,0 +1,43 @@
+<div class="row justify-content-center">
+  <div class="col-sm-10 col-md-6 col-lg-4">
+    <div class="text-center mb-3">
+      <div class="pet-login-brand d-inline-block">
+        <img src="/img/logo.png" alt="PetHouse" class="pet-logo mx-auto" style="margin:0">
+      </div>
+    </div>
+
+    <div class="pet-card p-4 p-lg-5">
+      <h1 class="pet-card-title mb-1 justify-content-center">{{t 'titulo.login'}}</h1>
+      <p class="text-muted mb-4 text-center">{{t 'login.subtitulo'}}</p>
+
+      {{#if erro}}
+        <div class="alert alert-danger" role="alert">
+          <i class="bi bi-exclamation-octagon-fill me-1"></i> {{erro}}
+        </div>
+      {{/if}}
+
+      <form method="post" action="/login" novalidate>
+        <div class="mb-3">
+          <label for="login" class="form-label">{{t 'login.usuario'}}</label>
+          <div class="pet-input-wrap">
+            <i class="bi bi-person"></i>
+            <input type="text" id="login" name="login" value="{{login}}" class="form-control pet-search-input" required autocomplete="username" autofocus>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label for="senha" class="form-label">{{t 'login.senha'}}</label>
+          <div class="pet-input-wrap">
+            <i class="bi bi-lock"></i>
+            <input type="password" id="senha" name="senha" class="form-control pet-search-input" required autocomplete="current-password">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-pet-primary w-100">{{> paw class="paw-btn"}}{{t 'login.entrar'}}</button>
+      </form>
+    </div>
+
+    {{!-- Idioma e tema ficam abaixo do cartão, fora do caminho do formulário --}}
+    <div class="d-flex justify-content-center mt-3">
+      {{> preferencias dropup=true}}
+    </div>
+  </div>
+</div>

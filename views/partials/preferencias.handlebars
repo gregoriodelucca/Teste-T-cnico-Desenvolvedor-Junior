@@ -1,0 +1,26 @@
+{{!-- Seletor de idioma (bandeira + menu animado) e botão de tema claro/escuro, salvos em cookies --}}
+<div class="pet-prefs d-flex align-items-center gap-2">
+  <div class="dropdown{{#if dropup}} dropup{{/if}} pet-idioma-dd">
+    <button type="button" class="btn btn-sm btn-outline-secondary pet-idioma-btn dropdown-toggle"
+            data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{t 'prefs.idioma'}}" title="{{t 'prefs.idioma'}}">
+      {{#each idiomas}}{{#if selecionado}}<img class="pet-bandeira" src="/img/flags/{{valor}}.svg" alt="" width="22" height="15"><span class="pet-idioma-sigla">{{sigla}}</span>{{/if}}{{/each}}
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end pet-idioma-menu">
+      {{#each idiomas}}
+        <li>
+          <button type="button" class="dropdown-item d-flex align-items-center gap-2 {{#if selecionado}}active{{/if}}" data-pref-idioma="{{valor}}">
+            <img class="pet-bandeira" src="/img/flags/{{valor}}.svg" alt="" width="22" height="15">
+            <span>{{nome}}</span>
+            {{#if selecionado}}<i class="bi bi-check2 ms-auto"></i>{{/if}}
+          </button>
+        </li>
+      {{/each}}
+    </ul>
+  </div>
+
+  <button type="button" class="btn btn-sm btn-outline-secondary pet-tema-toggle" data-pref-tema
+          title="{{#if escuro}}{{t 'prefs.temaClaro'}}{{else}}{{t 'prefs.temaEscuro'}}{{/if}}"
+          aria-label="{{#if escuro}}{{t 'prefs.temaClaro'}}{{else}}{{t 'prefs.temaEscuro'}}{{/if}}">
+    <i class="bi {{#if escuro}}bi-sun-fill{{else}}bi-moon-stars-fill{{/if}}"></i>
+  </button>
+</div>

@@ -1,0 +1,19 @@
+services:
+  pethouse:
+    build: .
+    image: pethouse:latest
+    ports:
+      - "3000:3000"
+    environment:
+      # Obrigatório: defina no arquivo .env (veja .env.example)
+      SESSION_SECRET: ${SESSION_SECRET:?defina SESSION_SECRET no arquivo .env}
+    volumes:
+      # O banco fica num volume, então os dados sobrevivem a recriações do container
+      - pethouse-data:/app/data
+      # Backups gerados por "node database/cli.js backup" (ou pelo cron do host)
+      - pethouse-backups:/app/backups
+    restart: unless-stopped
+
+volumes:
+  pethouse-data:
+  pethouse-backups:

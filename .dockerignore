@@ -1,0 +1,12 @@
+node_modules
+npm-debug.log
+.git
+.gitignore
+data
+*.db
+test/*.db
+backups
+.env
+Dockerfile
+docker-compose.yml
+README.md
