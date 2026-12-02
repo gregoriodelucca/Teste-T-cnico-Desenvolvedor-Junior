@@ -15,6 +15,10 @@
      {{#if (eq activePage 'cadastro')}}aria-current="page"{{/if}}>
     <i class="bi bi-plus-lg"></i> {{t 'nav.cadastrar'}}
   </a>
+  <a class="pet-nav-link {{#if (eq activePage 'planos')}}active{{/if}}" href="/planos"
+     {{#if (eq activePage 'planos')}}aria-current="page"{{/if}}>
+    <i class="bi bi-award-fill"></i> {{t 'nav.planos'}}
+  </a>
   <a class="pet-nav-link {{#if (eq activePage 'sobre')}}active{{/if}}" href="/sobre"
      {{#if (eq activePage 'sobre')}}aria-current="page"{{/if}}>
     <i class="bi bi-info-circle-fill"></i> {{t 'nav.sobre'}}

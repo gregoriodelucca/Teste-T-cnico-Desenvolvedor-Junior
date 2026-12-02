@@ -8,6 +8,7 @@ const db = require('./database');
 const Usuario = require('./models/Usuario');
 const indexRoutes = require('./routes');
 const animaisRoutes = require('./routes/animais');
+const planosRoutes = require('./routes/planos');
 const authRoutes = require('./routes/auth');
 const { exigirLogin, disponibilizarUsuario } = require('./middleware/auth');
 const { preferencias } = require('./middleware/preferencias');
@@ -85,6 +86,7 @@ app.use(exigirLogin);
 // Rotas
 app.use('/', indexRoutes);
 app.use('/animais', animaisRoutes);
+app.use('/', planosRoutes);
 
 // Página não encontrada
 app.use((req, res) => {

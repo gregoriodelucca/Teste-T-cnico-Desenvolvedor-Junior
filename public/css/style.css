@@ -1052,32 +1052,63 @@ select.pet-search-input {
   filter: brightness(0.92);
 }
 
-/* Botão de três pontinhos: abre o menu de ações extras (Excluir) */
-.pet-action-menu {
-  background: transparent;
-  border: 1px solid var(--pet-border);
-  color: var(--pet-text);
-}
-
-.pet-action-menu:hover,
-.pet-action-menu:focus-visible {
-  color: var(--pet-text);
-  background: var(--pet-surface-2, transparent);
-  filter: none;
-}
-
-/* Porte clicável: abre o resumo de saúde do animal */
+/* Porte clicável: parece botão e abre o resumo de saúde do animal */
 .pet-porte-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
   border: 0;
-  cursor: pointer;
+  border-radius: 999px;
   font: inherit;
-  transition: transform 0.15s ease, filter 0.15s ease;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(31, 22, 64, 0.12);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+/* Chip branco com o coração de saúde */
+.pet-porte-coracao {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--pet-link);
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.pet-porte-coracao i {
+  display: inline-block;
+  animation: pet-coracao 1.6s ease-in-out infinite;
 }
 
 .pet-porte-btn:hover,
 .pet-porte-btn:focus-visible {
-  transform: translateY(-1px);
-  filter: brightness(0.95);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(31, 22, 64, 0.2);
+  filter: brightness(1.04);
+}
+
+.pet-porte-btn:focus-visible {
+  outline: 3px solid var(--pet-link-hover, #3d2777);
+  outline-offset: 2px;
+}
+
+.pet-porte-btn:active {
+  transform: scale(0.97);
+}
+
+@keyframes pet-coracao {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.22); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.12); }
 }
 
 .pet-modal-saude {
@@ -1098,29 +1129,59 @@ select.pet-search-input {
   margin-bottom: 6px;
 }
 
-/* Os três pontinhos giram ao abrir o menu */
+/* ---------- Menu de ações (três pontinhos) ---------- */
+.pet-action-menu {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--pet-border);
+  background: var(--pet-surface);
+  color: var(--pet-text);
+  box-shadow: 0 1px 3px rgba(31, 22, 64, 0.1);
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pet-action-menu:hover,
+.pet-action-menu:focus-visible {
+  background: var(--pet-surface-2);
+  color: var(--pet-link);
+  transform: scale(1.08);
+  box-shadow: 0 4px 12px rgba(31, 22, 64, 0.16);
+  filter: none;
+}
+
+.pet-action-menu:focus-visible {
+  outline: 3px solid var(--pet-link-hover, #3d2777);
+  outline-offset: 2px;
+}
+
+/* Com o menu aberto, o botão vira um disco roxo */
+.pet-action-menu[aria-expanded="true"] {
+  background: var(--pet-link);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(31, 22, 64, 0.25);
+}
+
 .pet-action-menu i {
   display: inline-block;
   transition: transform 0.25s ease;
-}
-
-.pet-action-menu[aria-expanded="true"] {
-  border-color: var(--pet-link);
-  color: var(--pet-link);
 }
 
 .pet-action-menu[aria-expanded="true"] i {
   transform: rotate(90deg);
 }
 
-/* Menu de ações: cartão arredondado que desliza ao abrir */
+/* Cartão do menu */
 .pet-acoes-menu {
-  min-width: 200px;
-  padding: 6px;
+  min-width: 228px;
+  padding: 8px;
   border: 1px solid var(--pet-border);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--pet-surface);
-  box-shadow: 0 12px 28px rgba(31, 22, 64, 0.18);
+  box-shadow: 0 18px 40px rgba(31, 22, 64, 0.22);
   transform-origin: top right;
   animation: pet-abrir 0.22s ease-out;
 }
@@ -1128,10 +1189,11 @@ select.pet-search-input {
 .pet-acoes-menu .dropdown-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-weight: 500;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 600;
   color: var(--pet-text);
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
@@ -1143,20 +1205,35 @@ select.pet-search-input {
   transform: translateX(3px);
 }
 
-.pet-acoes-menu .dropdown-divider {
-  margin: 6px 4px;
+/* Excluir ganha um tom de alerta ao passar o mouse */
+.pet-acoes-menu .dropdown-item:has(.pet-acao-icone.delete):hover,
+.pet-acoes-menu .dropdown-item:has(.pet-acao-icone.delete):focus {
+  background: rgba(220, 53, 69, 0.1);
+  color: #b02a37;
 }
 
-/* Ícone colorido de cada ação */
+.pet-acoes-menu .dropdown-divider {
+  margin: 6px 6px;
+  border-top-style: dashed;
+  opacity: 0.6;
+}
+
+/* Ícone colorido de cada ação, com anel suave e leve movimento ao passar o mouse */
 .pet-acao-icone {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: 10px;
   color: #2b2140;
+  box-shadow: 0 3px 8px rgba(31, 22, 64, 0.15);
+  transition: transform 0.18s ease;
+}
+
+.pet-acoes-menu .dropdown-item:hover .pet-acao-icone {
+  transform: scale(1.08) rotate(-4deg);
 }
 
 .pet-acao-icone.view,
@@ -1175,20 +1252,26 @@ select.pet-search-input {
 
 .pet-mcard-actions .pet-action.pet-action-menu {
   flex: none;
-  width: 44px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .pet-acoes-menu,
   .pet-acoes-menu .dropdown-item,
-  .pet-action-menu i {
+  .pet-action-menu,
+  .pet-action-menu i,
+  .pet-acao-icone,
+  .pet-porte-coracao i,
+  .pet-porte-btn {
     animation: none;
     transition: none;
   }
 
   .pet-acoes-menu .dropdown-item:hover,
-  .pet-acoes-menu .dropdown-item:focus {
+  .pet-acoes-menu .dropdown-item:focus,
+  .pet-acoes-menu .dropdown-item:hover .pet-acao-icone,
+  .pet-action-menu:hover {
     transform: none;
   }
 }
@@ -1368,5 +1451,146 @@ html[data-bs-theme="dark"] .pet-sort:hover {
 
   .pet-idioma-btn::after {
     display: none;
+  }
+}
+
+/* ---------- Planos ---------- */
+.pet-plano {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  background: var(--pet-surface);
+  border: 1px solid var(--pet-border);
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(31, 22, 64, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pet-plano:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(31, 22, 64, 0.14);
+}
+
+.pet-plano-destaque {
+  border: 2px solid var(--pet-link);
+}
+
+.pet-plano-selo {
+  position: absolute;
+  top: -12px;
+  right: 20px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--pet-link);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.pet-plano-nome {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.pet-plano-preco {
+  margin-bottom: 16px;
+}
+
+.pet-plano-valor {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--pet-link);
+  margin-right: 4px;
+}
+
+.pet-plano-lista li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 0.95rem;
+}
+
+.pet-plano-lista i {
+  color: #2e9e4f;
+}
+
+.pet-qrcode {
+  padding: 12px;
+  background: #fff;
+  border: 1px solid var(--pet-border);
+  border-radius: 16px;
+  box-shadow: 0 6px 16px rgba(31, 22, 64, 0.1);
+  max-width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-plano,
+  .pet-plano:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Seletor de forma de pagamento */
+.pet-metodos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.pet-metodos > form {
+  display: flex;
+}
+
+.pet-metodo {
+  width: 100%;
+  height: 100%;
+  line-height: 1.2;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 10px;
+  border: 1px solid var(--pet-border);
+  border-radius: 14px;
+  background: var(--pet-surface);
+  color: var(--pet-text);
+  font-weight: 600;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.pet-metodo:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(31, 22, 64, 0.12);
+}
+
+.pet-metodo.ativo {
+  background: var(--pet-link);
+  border-color: var(--pet-link);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(31, 22, 64, 0.22);
+}
+
+.pet-metodo:disabled {
+  opacity: 0.6;
+}
+
+.pet-boleto-info {
+  padding: 12px 16px;
+  border: 1px solid var(--pet-border);
+  border-radius: 14px;
+  background: var(--pet-surface-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-metodo,
+  .pet-metodo:hover:not(:disabled) {
+    transition: none;
+    transform: none;
   }
 }

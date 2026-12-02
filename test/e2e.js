@@ -223,6 +223,74 @@ teste('funcionário não consegue excluir registro de saúde', async () => {
   assert.equal(r.status, 403);
 });
 
+teste('planos mostram os três valores mensais', async () => {
+  const r = await http('GET', '/planos');
+  assert.equal(r.status, 200);
+  assert.match(r.html, /R\$\s?39,00/);
+  assert.match(r.html, /R\$\s?120,00/);
+  assert.match(r.html, /R\$\s?300,00/);
+});
+
+teste('pagamento simulado gera link e QR code e pode ser marcado como pago', async () => {
+  const inexistente = await http('POST', '/planos/nao-existe/pagamento');
+  assert.equal(inexistente.status, 404);
+
+  const criado = await http('POST', '/planos/basico/pagamento');
+  assert.equal(criado.status, 302);
+  const url = criado.location.replace(/^https?:\/\/[^/]+/, '');
+  assert.match(url, /^\/pagamento\/[0-9a-f]{24}$/);
+
+  const pagina = await http('GET', url);
+  assert.equal(pagina.status, 200);
+  assert.match(pagina.html, /data:image\/png;base64/);
+  assert.match(pagina.html, /Aguardando pagamento/);
+  assert.match(pagina.html, /R\$\s?39,00/);
+
+  const simulado = await http('POST', `${url}/simular`);
+  assert.equal(simulado.status, 302);
+  const depois = await http('GET', url);
+  assert.match(depois.html, /Pago \(simulado\)/);
+
+  const naoExiste = await http('GET', '/pagamento/000000000000000000000000');
+  assert.equal(naoExiste.status, 404);
+});
+
+teste('pagamento escolhe forma (pix, cartão, débito, boleto) e gera boleto em PDF', async () => {
+  const criado = await http('POST', '/planos/profissional/pagamento');
+  const url = criado.location.replace(/^https?:\/\/[^/]+/, '');
+
+  const cartao = await http('POST', `${url}/metodo`, { form: { metodo: 'cartao', parcelas: '6' } });
+  assert.equal(cartao.status, 302);
+  let pagina = await http('GET', url);
+  assert.match(pagina.html, /6x de R\$\s?20,00/);
+
+  const debito = await http('POST', `${url}/metodo`, { form: { metodo: 'debito' } });
+  assert.equal(debito.status, 302);
+  pagina = await http('GET', url);
+  assert.match(pagina.html, /Simular débito aprovado/);
+
+  await http('POST', `${url}/metodo`, { form: { metodo: 'boleto' } });
+  pagina = await http('GET', url);
+  assert.match(pagina.html, /Linha digitável/);
+  const linha = pagina.html.match(/id="linhaBoleto"[^>]*value="([^"]+)"/)[1];
+  assert.match(linha, /^\d{5}\.\d{5} \d{5}\.\d{6} \d{5}\.\d{6} \d \d{14}$/);
+
+  const pdfResp = await http('GET', `${url}/boleto.pdf`);
+  assert.equal(pdfResp.status, 200);
+  assert.match(pdfResp.html.slice(0, 8), /%PDF-1\./);
+
+  // Trocar a forma não altera a linha do boleto já gerado
+  await http('POST', `${url}/metodo`, { form: { metodo: 'pix' } });
+  await http('POST', `${url}/metodo`, { form: { metodo: 'boleto' } });
+  pagina = await http('GET', url);
+  assert.match(pagina.html, new RegExp(linha.replace(/\./g, '\\.')));
+
+  const naoBoleto = await http('POST', `${url}/metodo`, { form: { metodo: 'pix' } });
+  assert.equal(naoBoleto.status, 302);
+  const pdfNaoBoleto = await http('GET', `${url}/boleto.pdf`);
+  assert.equal(pdfNaoBoleto.status, 302);
+});
+
 teste('funcionário entra, edita, mas não vê Excluir e recebe 403 ao excluir', async () => {
   const cookieFunc = await entrar(FUNCIONARIO);
   const id = await idPorNome('Thor');

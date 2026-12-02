@@ -20,7 +20,7 @@ let idCriado;
 
 teste('migration cria a tabela com os campos exigidos', async () => {
   const novas = await dbm.migrate();
-  assert.deepStrictEqual(novas, ['001_create_animais.sql', '002_create_usuarios.sql', '003_login_por_usuario.sql', '004_registros_saude.sql']);
+  assert.deepStrictEqual(novas, ['001_create_animais.sql', '002_create_usuarios.sql', '003_login_por_usuario.sql', '004_registros_saude.sql', '005_pagamentos_simulados.sql', '006_forma_pagamento.sql']);
   const colunas = (await dbm.all('PRAGMA table_info(animais)')).map((c) => c.name);
   for (const campo of ['id', 'nome', 'tutor', 'raca', 'idade', 'porte', 'telefone']) {
     assert.ok(colunas.includes(campo), `coluna ausente: ${campo}`);

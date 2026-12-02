@@ -1,0 +1,31 @@
+<div class="mb-4">
+  <h1 class="pet-card-title mb-1"><i class="bi bi-award-fill me-1"></i> {{t 'planos.titulo'}}</h1>
+  <p class="text-muted mb-0">{{t 'planos.subtitulo'}}</p>
+</div>
+
+<div class="row g-4 align-items-stretch">
+  {{#each planos}}
+    <div class="col-md-6 col-xl-4">
+      <section class="pet-plano{{#if destaque}} pet-plano-destaque{{/if}} h-100">
+        {{#if destaque}}<span class="pet-plano-selo">{{t 'planos.destaque'}}</span>{{/if}}
+        <h2 class="pet-plano-nome">{{nome}}</h2>
+        <p class="pet-plano-preco">
+          <span class="pet-plano-valor">{{valorFormatado}}</span>
+          <span class="text-muted">{{t 'planos.mes'}}</span>
+        </p>
+        <ul class="list-unstyled pet-plano-lista">
+          {{#each recursosTexto}}
+            <li><i class="bi bi-check-circle-fill"></i> {{this}}</li>
+          {{/each}}
+        </ul>
+        <form method="post" action="/planos/{{id}}/pagamento" class="mt-auto">
+          <button type="submit" class="btn {{#if destaque}}btn-pet-primary{{else}}btn-outline-primary{{/if}} w-100">
+            {{t 'planos.escolher'}}
+          </button>
+        </form>
+      </section>
+    </div>
+  {{/each}}
+</div>
+
+<p class="small text-muted mt-4 mb-0"><i class="bi bi-info-circle me-1"></i> {{t 'planos.aviso'}}</p>

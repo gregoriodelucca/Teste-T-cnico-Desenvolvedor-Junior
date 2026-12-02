@@ -1,0 +1,127 @@
+<a href="/planos" class="btn btn-link px-0 mb-2">&larr; {{t 'planos.voltar'}}</a>
+
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <section class="pet-card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="pet-card-title mb-0"><i class="bi bi-credit-card-2-front me-1"></i> {{t 'planos.pagamentoTitulo'}}</h1>
+        {{#if pago}}
+          <span class="badge text-bg-success fs-6">{{t 'planos.statusPago'}}</span>
+        {{else}}
+          <span class="badge text-bg-warning fs-6">{{t 'planos.statusPendente'}}</span>
+        {{/if}}
+      </div>
+
+      {{#if msg}}
+        <div class="alert alert-success pet-toast" role="status" data-autodismiss="ms">
+          <i class="bi bi-check-circle-fill me-1"></i> {{msg}}
+        </div>
+      {{/if}}
+
+      <dl class="row mb-4">
+        <dt class="col-sm-4 text-muted">{{t 'planos.plano'}}</dt>
+        <dd class="col-sm-8 fw-semibold">{{plano.nome}}</dd>
+        <dt class="col-sm-4 text-muted">{{t 'planos.valor'}}</dt>
+        <dd class="col-sm-8 fw-semibold">{{valorFormatado}} {{t 'planos.mes'}}</dd>
+      </dl>
+
+      {{!-- Forma de pagamento --}}
+      <h2 class="pet-saude-titulo">{{t 'planos.metodosTitulo'}}</h2>
+      <div class="pet-metodos mb-4" role="group" aria-label="{{t 'planos.metodosTitulo'}}">
+        {{#each metodos}}
+          <form method="post" action="/pagamento/{{../pagamento.token}}/metodo" class="m-0">
+            <input type="hidden" name="metodo" value="{{id}}">
+            <button type="submit" class="pet-metodo{{#if ativo}} ativo{{/if}}" aria-pressed="{{ativo}}"{{#if ../pago}} disabled{{/if}}>
+              <i class="bi {{icone}}"></i> {{nome}}
+            </button>
+          </form>
+        {{/each}}
+      </div>
+
+      {{!-- Pix: QR code do link --}}
+      {{#if eh.pix}}
+        <div class="row g-4 align-items-center">
+          <div class="col-md-5 text-center">
+            <img src="{{qrcode}}" alt="{{t 'planos.qrAlt'}}" width="240" height="240" class="pet-qrcode">
+          </div>
+          <div class="col-md-7">
+            <p class="text-muted mb-2">{{t 'planos.instrucao'}}</p>
+            <label for="linkPagamento" class="form-label fw-semibold">{{t 'planos.linkLabel'}}</label>
+            <input type="text" id="linkPagamento" class="form-control" value="{{link}}" readonly onfocus="this.select()">
+            {{#unless pago}}
+              <form method="post" action="/pagamento/{{pagamento.token}}/simular" class="mt-4">
+                <button type="submit" class="btn btn-pet-primary w-100">
+                  <i class="bi bi-lightning-charge-fill me-1"></i> {{t 'planos.simular'}}
+                </button>
+              </form>
+            {{/unless}}
+          </div>
+        </div>
+      {{/if}}
+
+      {{!-- Cartão de crédito: parcelas, sem pedir dados do cartão --}}
+      {{#if eh.cartao}}
+        <form method="post" action="/pagamento/{{pagamento.token}}/metodo" class="row g-3 align-items-end">
+          <input type="hidden" name="metodo" value="cartao">
+          <div class="col-md-6">
+            <label for="parcelas" class="form-label fw-semibold">{{t 'planos.parcelas'}}</label>
+            <select id="parcelas" name="parcelas" class="form-select" {{#if pago}}disabled{{/if}}>
+              {{#each opcoesParcelas}}
+                <option value="{{valor}}" {{#if selecionado}}selected{{/if}}>{{texto}}</option>
+              {{/each}}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <button type="submit" class="btn btn-outline-primary w-100" {{#if pago}}disabled{{/if}}>{{t 'planos.aplicarParcelas'}}</button>
+          </div>
+        </form>
+        <p class="small text-muted mt-3 mb-0"><i class="bi bi-shield-lock me-1"></i> {{t 'planos.cartaoInfo'}}</p>
+        {{#unless pago}}
+          <form method="post" action="/pagamento/{{pagamento.token}}/simular" class="mt-4">
+            <button type="submit" class="btn btn-pet-primary w-100"><i class="bi bi-check2-circle me-1"></i> {{t 'planos.simularCartao'}}</button>
+          </form>
+        {{/unless}}
+      {{/if}}
+
+      {{!-- Cartão de débito --}}
+      {{#if eh.debito}}
+        <p class="text-muted mb-3">{{t 'planos.debitoInfo'}}</p>
+        <p class="small text-muted mb-3"><i class="bi bi-shield-lock me-1"></i> {{t 'planos.cartaoInfo'}}</p>
+        {{#unless pago}}
+          <form method="post" action="/pagamento/{{pagamento.token}}/simular">
+            <button type="submit" class="btn btn-pet-primary w-100"><i class="bi bi-check2-circle me-1"></i> {{t 'planos.simularDebito'}}</button>
+          </form>
+        {{/unless}}
+      {{/if}}
+
+      {{!-- Boleto: linha digitável e PDF --}}
+      {{#if eh.boleto}}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="pet-boleto-info">
+              <div class="pet-stat-label">{{t 'planos.boletoVencimento'}}</div>
+              <div class="fw-semibold fs-5">{{vencimentoBr}}</div>
+            </div>
+          </div>
+          <div class="col-md-6 d-flex align-items-end">
+            <a href="/pagamento/{{pagamento.token}}/boleto.pdf" class="btn btn-outline-primary w-100">
+              <i class="bi bi-file-earmark-pdf-fill me-1"></i> {{t 'planos.baixarPdf'}}
+            </a>
+          </div>
+          <div class="col-12">
+            <label for="linhaBoleto" class="form-label fw-semibold">{{t 'planos.linhaDigitavel'}}</label>
+            <input type="text" id="linhaBoleto" class="form-control font-monospace" value="{{linha}}" readonly onfocus="this.select()">
+          </div>
+        </div>
+        <p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle me-1"></i> {{t 'planos.boletoInfo'}}</p>
+        {{#unless pago}}
+          <form method="post" action="/pagamento/{{pagamento.token}}/simular" class="mt-4">
+            <button type="submit" class="btn btn-pet-primary w-100"><i class="bi bi-check2-circle me-1"></i> {{t 'planos.simularBoleto'}}</button>
+          </form>
+        {{/unless}}
+      {{/if}}
+
+      <p class="small text-muted border-top pt-3 mt-4 mb-0"><i class="bi bi-info-circle me-1"></i> {{t 'planos.aviso'}}</p>
+    </section>
+  </div>
+</div>
