@@ -7,6 +7,15 @@ services:
     environment:
       # Obrigatório: defina no arquivo .env (veja .env.example)
       SESSION_SECRET: ${SESSION_SECRET:?defina SESSION_SECRET no arquivo .env}
+      # true somente atrás de HTTPS (cookie de sessão só trafega em conexão segura)
+      SESSION_SECURE: ${SESSION_SECURE:-false}
+    # Confere se o servidor responde na porta 3000 (usa o próprio Node, a imagem não tem curl)
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/login', (r) => process.exit(r.statusCode < 500 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     volumes:
       # O banco fica num volume, então os dados sobrevivem a recriações do container
       - pethouse-data:/app/data
