@@ -19,6 +19,7 @@
           {{/each}}
         </ul>
         <form method="post" action="/planos/{{id}}/pagamento" class="mt-auto">
+<input type="hidden" name="_csrf" value="{{@root.csrfToken}}">
           <button type="submit" class="btn {{#if destaque}}btn-pet-primary{{else}}btn-outline-primary{{/if}} w-100">
             {{t 'planos.escolher'}}
           </button>

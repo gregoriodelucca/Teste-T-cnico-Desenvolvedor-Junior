@@ -21,7 +21,7 @@ async function criarUsuario([login, senha, nome, papel = 'admin', email]) {
   if (!REGEX_LOGIN.test(loginNormalizado)) {
     throw new Error('Usuário inválido: use de 3 a 30 letras, números, ponto, hífen ou sublinhado.');
   }
-  if (senha.length < 4) throw new Error('A senha precisa ter pelo menos 4 caracteres.');
+  if (senha.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.');
   if (!PAPEIS.includes(papel)) throw new Error('Papel inválido: use admin ou funcionario.');
   if (email && !REGEX_EMAIL.test(email)) throw new Error('E-mail inválido.');
 

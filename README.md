@@ -126,7 +126,7 @@ npm run user:create -- maria "senha-maria" "Maria Silva" admin
 npm run user:create -- equipe "outra-senha" "Equipe" funcionario maria@creche.com.br
 ```
 
-O primeiro argumento é o **usuário** para entrar (3 a 30 letras, números, ponto, hífen ou sublinhado). O e-mail é opcional e, se informado, também serve para entrar. A senha precisa ter pelo menos 4 caracteres e é guardada como hash (bcrypt). Nunca fica em texto puro no banco.
+O primeiro argumento é o **usuário** para entrar (3 a 30 letras, números, ponto, hífen ou sublinhado). O e-mail é opcional e, se informado, também serve para entrar. A senha precisa ter pelo menos 8 caracteres e é guardada como hash (bcrypt). Nunca fica em texto puro no banco.
 
 O login usa o cookie `pethouse.sid` (httpOnly). A sessão dura 8 horas e fica na memória do servidor: ao reiniciar o servidor, todos precisam entrar de novo. Defina `SESSION_SECRET` para que o segredo seja fixo (veja [Variáveis de ambiente](#variáveis-de-ambiente)).
 

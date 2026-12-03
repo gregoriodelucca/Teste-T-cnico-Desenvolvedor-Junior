@@ -9,7 +9,7 @@ const sqlite3 = require('sqlite3');
 
 const ROOT = path.join(__dirname, '..');
 const DB = path.join(__dirname, 'e2e-pethouse.db');
-const PORT = 3100;
+const PORT = Number(process.env.E2E_PORT) || 3100;
 const BASE = `http://localhost:${PORT}`;
 const ENV = { ...process.env, DB_FILE: DB, PORT: String(PORT), SESSION_SECRET: 'segredo-de-teste-e2e' };
 
@@ -52,8 +52,23 @@ function pararServidor() {
 // Sessão atual do teste (cookie do admin após o login). Pode ser trocada por requisição.
 let sessao = null;
 
-async function http(method, url, { form, htmx, cookie = sessao } = {}) {
+// Busca o token CSRF da página (meta csrf-token) e devolve o cookie de sessão válido
+async function obterCsrf(cookie) {
+  const r = await fetch(BASE + (cookie ? '/' : '/login'), { headers: cookie ? { Cookie: cookie } : {}, redirect: 'manual' });
+  const novoCookie = (r.headers.get('set-cookie') || '').match(/pethouse\.sid=[^;]+/);
+  const html = await r.text();
+  const m = html.match(/name="csrf-token" content="([^"]+)"/);
+  return { token: m ? m[1] : '', cookie: novoCookie ? novoCookie[0] : cookie };
+}
+
+async function http(method, url, { form, htmx, cookie = sessao, semCsrf = false } = {}) {
   const headers = {};
+  // Formulários POST levam o token CSRF da sessão, como no navegador
+  if (method === 'POST' && !semCsrf && !(form && '_csrf' in form)) {
+    const sessaoAtual = await obterCsrf(cookie);
+    form = { ...(form || {}), _csrf: sessaoAtual.token };
+    cookie = sessaoAtual.cookie;
+  }
   if (htmx) headers['HX-Request'] = 'true';
   if (cookie) headers['Cookie'] = cookie;
   let body;
@@ -130,6 +145,11 @@ teste('sem login, cadastro e exclusão também ficam protegidos', async () => {
   assert.strictEqual(novo.status, 302);
   assert.strictEqual(novo.location, '/login');
   assert.strictEqual(await contarAnimais(), antes);
+});
+
+teste('POST sem token CSRF é recusado com 403', async () => {
+  const r = await http('POST', '/login', { form: { login: ADMIN.login, senha: ADMIN.senha }, cookie: null, semCsrf: true });
+  assert.strictEqual(r.status, 403, 'sem o token CSRF o login deveria ser recusado');
 });
 
 teste('login com senha errada é recusado com mensagem genérica', async () => {

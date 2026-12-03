@@ -36,6 +36,7 @@
   "login.senha": "Password",
   "login.entrar": "Sign in",
   "login.erro": "Incorrect user or password.",
+  "login.muitasTentativas": "Too many login attempts. Wait a few minutes and try again.",
 
   "inicio.bemVindo": "Welcome to PetHouse!",
   "inicio.saudacaoManha": "Good morning, {nome}!",
@@ -125,6 +126,7 @@
   "erro.titulo": "Something went wrong",
   "erro.voltarInicio": "Back to home",
   "erro.generico": "We couldn't complete the operation right now. Please try again shortly.",
+  "erro.csrf": "Your session expired or the form is invalid. Reload the page and try again.",
   "erro.somenteAdmin": "Only administrators can delete animals.",
   "erro.regra": "Could not save: check the fields and try again.",
 
@@ -314,7 +316,7 @@
   "perfil.senhaAtual": "Current password",
   "perfil.senhaNova": "New password",
   "perfil.senhaConfirmar": "Confirm new password",
-  "perfil.senhaDica": "At least 4 characters.",
+  "perfil.senhaDica": "At least 8 characters.",
   "perfil.alterarSenha": "Change password",
   "perfil.salvo": "Details updated successfully!",
   "perfil.senhaAlterada": "Password changed successfully!",
@@ -322,7 +324,7 @@
   "perfil.erroEmail": "Enter a valid e-mail, or leave it blank.",
   "perfil.erroEmailUso": "This e-mail is already used by another user.",
   "perfil.erroSenhaAtual": "The current password is incorrect.",
-  "perfil.erroSenhaNova": "The new password must be at least 4 characters.",
+  "perfil.erroSenhaNova": "The new password must be at least 8 characters.",
   "perfil.erroSenhaConfirmar": "The confirmation does not match the new password.",
   "perfil.erroGeral": "Could not save. Check the highlighted fields."
 }

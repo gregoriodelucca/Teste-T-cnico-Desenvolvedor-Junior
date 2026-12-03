@@ -3,7 +3,7 @@ const Usuario = require('../models/Usuario');
 const { t } = require('../i18n');
 
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const TAMANHO_MINIMO_SENHA = 4;
+const TAMANHO_MINIMO_SENHA = 8;
 
 function usuarioAtual(req) {
   return req.session.usuario;

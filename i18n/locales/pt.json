@@ -36,6 +36,7 @@
   "login.senha": "Senha",
   "login.entrar": "Entrar",
   "login.erro": "Usuário ou senha incorretos.",
+  "login.muitasTentativas": "Muitas tentativas de entrada. Aguarde alguns minutos e tente novamente.",
 
   "inicio.bemVindo": "Bem-vindo à PetHouse!",
   "inicio.saudacaoManha": "Bom dia, {nome}!",
@@ -125,6 +126,7 @@
   "erro.titulo": "Algo deu errado",
   "erro.voltarInicio": "Voltar ao início",
   "erro.generico": "Não foi possível concluir a operação agora. Tente novamente em instantes.",
+  "erro.csrf": "A sessão expirou ou o formulário é inválido. Recarregue a página e tente novamente.",
   "erro.somenteAdmin": "Apenas administradores podem excluir animais.",
   "erro.regra": "Não foi possível salvar: verifique os campos e tente novamente.",
 
@@ -314,7 +316,7 @@
   "perfil.senhaAtual": "Senha atual",
   "perfil.senhaNova": "Nova senha",
   "perfil.senhaConfirmar": "Confirmar nova senha",
-  "perfil.senhaDica": "Mínimo de 4 caracteres.",
+  "perfil.senhaDica": "Mínimo de 8 caracteres.",
   "perfil.alterarSenha": "Alterar senha",
   "perfil.salvo": "Dados atualizados com sucesso!",
   "perfil.senhaAlterada": "Senha alterada com sucesso!",
@@ -322,7 +324,7 @@
   "perfil.erroEmail": "Informe um e-mail válido, ou deixe em branco.",
   "perfil.erroEmailUso": "Este e-mail já está em uso por outro usuário.",
   "perfil.erroSenhaAtual": "A senha atual está incorreta.",
-  "perfil.erroSenhaNova": "A nova senha deve ter pelo menos 4 caracteres.",
+  "perfil.erroSenhaNova": "A nova senha deve ter pelo menos 8 caracteres.",
   "perfil.erroSenhaConfirmar": "A confirmação não confere com a nova senha.",
   "perfil.erroGeral": "Não foi possível salvar. Revise os campos destacados."
 }

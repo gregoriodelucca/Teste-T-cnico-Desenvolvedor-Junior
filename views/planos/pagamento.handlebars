@@ -30,6 +30,7 @@
       <div class="pet-metodos mb-4" role="group" aria-label="{{t 'planos.metodosTitulo'}}">
         {{#each metodos}}
           <form method="post" action="/pagamento/{{../pagamento.token}}/metodo" class="m-0">
+<input type="hidden" name="_csrf" value="{{@root.csrfToken}}">
             <input type="hidden" name="metodo" value="{{id}}">
             <button type="submit" class="pet-metodo{{#if ativo}} ativo{{/if}}" aria-pressed="{{ativo}}"{{#if ../pago}} disabled{{/if}}>
               <i class="bi {{icone}}"></i> {{nome}}
@@ -50,6 +51,7 @@
             <input type="text" id="linkPagamento" class="form-control" value="{{link}}" readonly onfocus="this.select()">
             {{#unless pago}}
               <form method="post" action="/pagamento/{{pagamento.token}}/simular" class="mt-4">
+<input type="hidden" name="_csrf" value="{{@root.csrfToken}}">
                 <button type="submit" class="btn btn-pet-primary w-100">
                   <i class="bi bi-lightning-charge-fill me-1"></i> {{t 'planos.simular'}}
                 </button>
@@ -62,6 +64,7 @@
       {{!-- Cartão de crédito: parcelas, sem pedir dados do cartão --}}
       {{#if eh.cartao}}
         <form method="post" action="/pagamento/{{pagamento.token}}/metodo" class="row g-3 align-items-end">
+<input type="hidden" name="_csrf" value="{{@root.csrfToken}}">
           <input type="hidden" name="metodo" value="cartao">
           <div class="col-md-6">
             <label for="parcelas" class="form-label fw-semibold">{{t 'planos.parcelas'}}</label>
@@ -78,6 +81,7 @@
         <p class="small text-muted mt-3 mb-0"><i class="bi bi-shield-lock me-1"></i> {{t 'planos.cartaoInfo'}}</p>
         {{#unless pago}}
           <form method="post" action="/pagamento/{{pagamento.token}}/simular" class="mt-4">
+<input type="hidden" name="_csrf" value="{{@root.csrfToken}}">
             <button type="submit" class="btn btn-pet-primary w-100"><i class="bi bi-check2-circle me-1"></i> {{t 'planos.simularCartao'}}</button>
           </form>
         {{/unless}}
@@ -89,6 +93,7 @@
         <p class="small text-muted mb-3"><i class="bi bi-shield-lock me-1"></i> {{t 'planos.cartaoInfo'}}</p>
         {{#unless pago}}
           <form method="post" action="/pagamento/{{pagamento.token}}/simular">
+<input type="hidden" name="_csrf" value="{{@root.csrfToken}}">
             <button type="submit" class="btn btn-pet-primary w-100"><i class="bi bi-check2-circle me-1"></i> {{t 'planos.simularDebito'}}</button>
           </form>
         {{/unless}}
@@ -116,6 +121,7 @@
         <p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle me-1"></i> {{t 'planos.boletoInfo'}}</p>
         {{#unless pago}}
           <form method="post" action="/pagamento/{{pagamento.token}}/simular" class="mt-4">
+<input type="hidden" name="_csrf" value="{{@root.csrfToken}}">
             <button type="submit" class="btn btn-pet-primary w-100"><i class="bi bi-check2-circle me-1"></i> {{t 'planos.simularBoleto'}}</button>
           </form>
         {{/unless}}

@@ -12,11 +12,16 @@ const planosRoutes = require('./routes/planos');
 const perfilRoutes = require('./routes/perfil');
 const authRoutes = require('./routes/auth');
 const { exigirLogin, disponibilizarUsuario } = require('./middleware/auth');
+const { protegerCsrf } = require('./middleware/csrf');
 const { preferencias } = require('./middleware/preferencias');
 const { t } = require('./i18n');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Atrás de um proxy (ex.: Vercel), o IP real do cliente vem no cabeçalho X-Forwarded-For.
+// Só confie nele quando houver um proxy de fato; fora dele, qualquer cliente poderia forjar o IP.
+if (process.env.VERCEL) app.set('trust proxy', 1);
 
 // Segredo da sessão. Sem SESSION_SECRET, gera um aleatório: as sessões caem ao reiniciar.
 let SESSION_SECRET = process.env.SESSION_SECRET;
@@ -79,6 +84,7 @@ app.use(session({
 }));
 app.use(preferencias);
 app.use(disponibilizarUsuario);
+app.use(protegerCsrf);
 
 // Login e logout ficam abertos; todo o resto exige usuário logado
 app.use('/', authRoutes);
