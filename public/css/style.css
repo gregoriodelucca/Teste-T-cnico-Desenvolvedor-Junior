@@ -69,6 +69,14 @@ html[data-bs-theme="dark"] {
   --pet-link-hover: #d3c5fb;
 }
 
+/* Títulos: Nunito (arredondada, mais amigável). Texto e interface continuam em Inter. */
+@font-face { font-family: 'Nunito'; font-weight: 700; font-display: swap; src: url('/vendor/nunito/nunito-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 800; font-display: swap; src: url('/vendor/nunito/nunito-latin-800-normal.woff2') format('woff2'); }
+
+h1, h2, h3, .pet-card-title {
+  font-family: 'Nunito', 'Inter', system-ui, sans-serif;
+}
+
 body {
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   background: var(--pet-bg);
@@ -958,11 +966,27 @@ html[data-bs-theme="dark"] .pet-auth-body {
   60% { transform: rotate(10deg); }
 }
 
+/* Enquanto a busca carrega: botão travado e lupa pulsando, para dar retorno ao clique */
+.btn-pet-search.htmx-request {
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.btn-pet-search.htmx-request .bi-search {
+  animation: pet-lupa-busca 0.9s ease-in-out infinite;
+}
+
+@keyframes pet-lupa-busca {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn-pet-primary,
   .btn-pet-search,
   .btn-pet-primary .bi-plus-lg,
-  .btn-pet-search:hover .bi-search {
+  .btn-pet-search:hover .bi-search,
+  .btn-pet-search.htmx-request .bi-search {
     transition: none !important;
     animation: none !important;
     transform: none !important;

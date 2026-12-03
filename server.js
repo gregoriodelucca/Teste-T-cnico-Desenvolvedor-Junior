@@ -15,6 +15,7 @@ const { exigirLogin, disponibilizarUsuario } = require('./middleware/auth');
 const { protegerCsrf } = require('./middleware/csrf');
 const { preferencias } = require('./middleware/preferencias');
 const { t } = require('./i18n');
+const { enderecoSimulado } = require('./utils/endereco-simulado');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -37,6 +38,8 @@ app.engine('handlebars', engine({
   partialsDir: path.join(__dirname, 'views', 'partials'),
   helpers: {
     eq: (a, b) => a === b,
+    // Endereço fictício da simulação de localização (lista de animais)
+    enderecoSimulado,
     // Texto traduzido no idioma do usuário: {{t "chave"}} ou {{t "chave" nome=valor}}
     t: (chave, opcoes) => t(chave, opcoes.data?.root?.idioma, opcoes.hash),
     // Valor traduzido (espécie, porte): {{tv "porte" porte}}; sem tradução, mostra o próprio valor
@@ -64,6 +67,7 @@ app.use('/vendor/bootstrap', express.static(path.join(NODE_MODULES, 'bootstrap',
 app.use('/vendor/bootstrap-icons', express.static(path.join(NODE_MODULES, 'bootstrap-icons')));
 app.use('/vendor/htmx', express.static(path.join(NODE_MODULES, 'htmx.org', 'dist')));
 app.use('/vendor/inter', express.static(path.join(NODE_MODULES, '@fontsource', 'inter', 'files')));
+app.use('/vendor/nunito', express.static(path.join(NODE_MODULES, '@fontsource', 'nunito', 'files')));
 
 // Leitura de formulários e JSON
 app.use(express.urlencoded({ extended: true }));

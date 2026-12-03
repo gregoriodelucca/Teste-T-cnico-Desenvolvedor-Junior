@@ -9,7 +9,7 @@
       <article class="pet-mcard">
         <div class="d-flex align-items-center gap-3">
           {{#if (eq especie 'Cão')}}
-            <img class="pet-avatar" src="/img/avatar-max.png" alt="">
+            <img class="pet-avatar" src="/img/avatar-vira-lata.svg" alt="">
           {{else if (eq especie 'Gato')}}
             <img class="pet-avatar" src="/img/avatar-luna.png" alt="">
           {{else}}
@@ -26,6 +26,7 @@
           <div><span>{{t 'tabela.tutor'}}</span>{{tutor}}</div>
           <div><span>{{t 'tabela.idade'}}</span>{{#if idade}}{{idade}} {{#if (eq idade 1)}}{{t 'tabela.ano'}}{{else}}{{t 'tabela.anos'}}{{/if}}{{else}}{{#if (eq idade 0)}}{{t 'tabela.filhote'}}{{else}}&mdash;{{/if}}{{/if}}</div>
           <div><span>{{t 'tabela.raca'}}</span>{{#if raca}}{{raca}}{{else}}&mdash;{{/if}}</div>
+          <div><span>{{t 'tabela.localizacao'}}</span>{{enderecoSimulado id}}</div>
           <div><span>{{t 'tabela.telefone'}}</span>{{#if telefone}}{{telefone}}{{else}}&mdash;{{/if}}</div>
         </div>
 
@@ -62,6 +63,7 @@
             <a href="{{cabecalhos.idade.url}}" class="pet-sort {{#if cabecalhos.idade.ativo}}ativo{{/if}}" hx-get="{{cabecalhos.idade.url}}" hx-target="#tabela-animais" hx-push-url="true" hx-indicator="#tabela-animais">{{t 'tabela.idade'}} <i class="bi {{cabecalhos.idade.icone}}"></i></a>
           </th>
           <th scope="col">{{t 'tabela.porte'}}</th>
+          <th scope="col" class="d-none d-xxl-table-cell">{{t 'tabela.localizacao'}}</th>
           <th scope="col" class="d-none d-xl-table-cell text-nowrap">{{t 'tabela.telefone'}}</th>
           <th scope="col" class="text-center">{{t 'tabela.acoes'}}</th>
         </tr>
@@ -72,7 +74,7 @@
             <td>
               <div class="d-flex align-items-center gap-3">
                 {{#if (eq especie 'Cão')}}
-                  <img class="pet-avatar" src="/img/avatar-max.png" alt="">
+                  <img class="pet-avatar" src="/img/avatar-vira-lata.svg" alt="">
                 {{else if (eq especie 'Gato')}}
                   <img class="pet-avatar" src="/img/avatar-luna.png" alt="">
                 {{else}}
@@ -88,6 +90,7 @@
             <td class="d-none d-xxl-table-cell">{{#if raca}}{{raca}}{{else}}&mdash;{{/if}}</td>
             <td class="d-none d-lg-table-cell text-nowrap">{{#if idade}}{{idade}} {{#if (eq idade 1)}}{{t 'tabela.ano'}}{{else}}{{t 'tabela.anos'}}{{/if}}{{else}}{{#if (eq idade 0)}}{{t 'tabela.filhote'}}{{else}}&mdash;{{/if}}{{/if}}</td>
             <td><button type="button" class="pet-badge pet-porte-btn {{slug porte}}" data-bs-toggle="modal" data-bs-target="#painelSaude" hx-get="/animais/{{id}}/resumo" hx-target="#painelSaudeCorpo" aria-label="{{t 'saude.abrirPainel' nome=nome}}" title="{{t 'saude.titulo'}}"><span class="pet-porte-coracao" aria-hidden="true"><i class="bi bi-heart-pulse-fill"></i></span>{{tv 'porte' porte}}</button></td>
+            <td class="d-none d-xxl-table-cell">{{enderecoSimulado id}}</td>
             <td class="d-none d-xl-table-cell text-nowrap">{{#if telefone}}{{telefone}}{{else}}&mdash;{{/if}}</td>
             <td class="text-center text-nowrap">
               <div class="dropdown d-inline-block">

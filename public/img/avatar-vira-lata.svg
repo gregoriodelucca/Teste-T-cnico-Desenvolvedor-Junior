@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Vira-lata">
+  <defs>
+    <clipPath id="circulo"><circle cx="64" cy="64" r="64"/></clipPath>
+  </defs>
+  <g clip-path="url(#circulo)">
+    <rect width="128" height="128" fill="#f3e9dc"/>
+    <!-- orelhas caídas -->
+    <path d="M28 42 C14 40 10 66 18 80 C24 88 36 82 38 70 Z" fill="#5a3a22"/>
+    <path d="M100 42 C114 40 118 66 110 80 C104 88 92 82 90 70 Z" fill="#5a3a22"/>
+    <!-- cabeça -->
+    <ellipse cx="64" cy="64" rx="40" ry="42" fill="#c98f58"/>
+    <!-- manchas típicas de vira-lata -->
+    <path d="M30 46 C38 30 56 26 64 30 C54 36 44 42 34 56 Z" fill="#8b5a2f" opacity="0.85"/>
+    <path d="M98 50 C92 36 78 30 66 32 C76 40 84 46 96 62 Z" fill="#8b5a2f" opacity="0.7"/>
+    <ellipse cx="88" cy="88" rx="10" ry="7" fill="#8b5a2f" opacity="0.5"/>
+    <!-- focinho claro -->
+    <ellipse cx="64" cy="82" rx="22" ry="17" fill="#f7efe4"/>
+    <!-- olhos -->
+    <ellipse cx="48" cy="58" rx="5" ry="6" fill="#2b1d12"/>
+    <ellipse cx="80" cy="58" rx="5" ry="6" fill="#2b1d12"/>
+    <circle cx="49.8" cy="56" r="1.8" fill="#fff"/>
+    <circle cx="81.8" cy="56" r="1.8" fill="#fff"/>
+    <!-- sobrancelhas -->
+    <path d="M40 48 Q48 44 55 48" stroke="#5a3a22" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M73 48 Q80 44 88 48" stroke="#5a3a22" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- focinho e nariz -->
+    <ellipse cx="64" cy="78" rx="7" ry="5" fill="#2b1d12"/>
+    <path d="M64 83 L64 92" stroke="#2b1d12" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- boca e língua -->
+    <path d="M52 94 Q64 104 76 94" stroke="#2b1d12" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M60 97 Q64 110 68 97 Z" fill="#e97a8b"/>
+  </g>
+</svg>
