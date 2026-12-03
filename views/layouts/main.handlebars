@@ -36,7 +36,9 @@
         <div class="ms-auto d-flex align-items-center gap-2">
           <span class="pet-relogio d-none d-sm-inline-flex" title="{{t 'topo.horario'}}" aria-label="{{t 'topo.horario'}}">
             <i class="bi bi-clock"></i>
-            <span class="pet-relogio-hora" data-relogio="America/Sao_Paulo">--:--</span>
+            <span class="pet-relogio-data" data-relogio-data="America/Sao_Paulo">--/--/----</span>
+            <span class="pet-relogio-sep" aria-hidden="true">·</span>
+            <span class="pet-relogio-hora" data-relogio="America/Sao_Paulo">--:--:--</span>
           </span>
           {{> preferencias}}
           <form method="post" action="/logout" class="m-0">

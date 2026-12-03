@@ -633,8 +633,35 @@ html[data-bs-theme="dark"] .pet-auth-body {
   white-space: nowrap;
 }
 
+/* Ações do animal (detalhe): mesma altura e alinhamento; Excluir fica afastado para evitar clique acidental */
+.pet-btn-acao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  font-weight: 600;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.pet-btn-excluir {
+  margin-left: 0;
+}
+
+@media (min-width: 576px) {
+  .pet-btn-excluir {
+    margin-left: 1.5rem;
+  }
+}
+
 .pet-relogio i {
   color: var(--pet-link);
+}
+
+.pet-relogio-data,
+.pet-relogio-sep {
+  color: var(--pet-muted, inherit);
 }
 
 /* Nome do animal na lista: link discreto que sublinha ao passar o mouse */

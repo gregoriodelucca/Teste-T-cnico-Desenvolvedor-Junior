@@ -20,10 +20,10 @@
             </div>
           </div>
         </div>
-        <div class="d-flex gap-2">
-          <a href="/animais/{{animal.id}}/saude" class="btn btn-outline-secondary"><i class="bi bi-heart-pulse me-1"></i> {{t 'saude.abrirHistorico'}}</a>
-          <a href="/animais/{{animal.id}}/editar" class="pet-action edit"><i class="bi bi-pencil-fill"></i> {{t 'tabela.editar'}}</a>
-          {{#if isAdmin}}<a href="/animais/{{animal.id}}/excluir" class="pet-action delete"><i class="bi bi-trash-fill"></i> {{t 'tabela.excluir'}}</a>{{/if}}
+        <div class="pet-acoes-animal d-flex flex-wrap gap-2">
+          <a href="/animais/{{animal.id}}/saude" class="btn btn-outline-secondary pet-btn-acao"><i class="bi bi-heart-pulse"></i> {{t 'saude.abrirHistorico'}}</a>
+          <a href="/animais/{{animal.id}}/editar" class="btn btn-pet-primary pet-btn-acao"><i class="bi bi-pencil-fill"></i> {{t 'tabela.editar'}}</a>
+          {{#if isAdmin}}<a href="/animais/{{animal.id}}/excluir" class="btn btn-outline-danger pet-btn-acao pet-btn-excluir"><i class="bi bi-trash-fill"></i> {{t 'tabela.excluir'}}</a>{{/if}}
         </div>
       </div>
 

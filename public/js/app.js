@@ -8,16 +8,25 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-// Relógio da topbar sempre no horário de São Paulo, independente do fuso de quem acessa
+// Relógio da topbar sempre no horário e no formato de São Paulo (dia/mês/ano), independente do fuso de quem acessa
 function atualizarRelogios() {
+  const agora = new Date();
+  document.querySelectorAll('[data-relogio-data]').forEach((el) => {
+    el.textContent = new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      timeZone: el.dataset.relogioData,
+    }).format(agora);
+  });
   document.querySelectorAll('[data-relogio]').forEach((el) => {
-    el.textContent = new Intl.DateTimeFormat(document.documentElement.lang || 'pt-BR', {
+    el.textContent = new Intl.DateTimeFormat('pt-BR', {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
       hour12: false,
       timeZone: el.dataset.relogio,
-    }).format(new Date());
+    }).format(agora);
   });
 }
 document.addEventListener('DOMContentLoaded', () => {
